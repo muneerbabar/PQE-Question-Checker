@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQE Question Quality Checker</title>
+<meta name="claude:search" content="A browser tool where dental faculty paste or upload a One Best Answer, Short Answer Question or OSCE station and get a strict quality check against the Malaysian Dental Council PQE question-writing guidelines. It scores the item, explains every failure and shows how to fix it. Resembles an item-writing checklist or exam question linter. Runs locally in the page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a quiet working document. One column, cards for steps, results read like a marked-up script. */
+:root{--bg:#f3f5f9;--surface:#fff;--surface2:#f7f9fc;--ink:#152033;--muted:#566275;--line:#d6dde8;--accent:#1d4ea8;--accent-weak:#e6eefb;--accent-ink:#fff;
+--crit:#a8201a;--crit-bg:#fdecea;--maj:#a14a00;--maj-bg:#fff0e0;--min:#7a5b00;--min-bg:#fff7d6;--ok:#17703d;--ok-bg:#e6f4ec;--rev:#44546e;--rev-bg:#edf1f7;
+--sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'IBM Plex Serif',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--surface:#151f2f;--surface2:#1a2639;--ink:#e7ecf4;--muted:#9aa8bd;--line:#2a3850;--accent:#86aef7;--accent-weak:#1c2c4a;--accent-ink:#0b1424;--crit:#ff8f87;--crit-bg:#3a1b1a;--maj:#ffb069;--maj-bg:#3a2813;--min:#f0cf63;--min-bg:#37300f;--ok:#6fd49a;--ok-bg:#12301f;--rev:#a9b8d1;--rev-bg:#1e2a3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1522;--surface:#151f2f;--surface2:#1a2639;--ink:#e7ecf4;--muted:#9aa8bd;--line:#2a3850;--accent:#86aef7;--accent-weak:#1c2c4a;--accent-ink:#0b1424;--crit:#ff8f87;--crit-bg:#3a1b1a;--maj:#ffb069;--maj-bg:#3a2813;--min:#f0cf63;--min-bg:#37300f;--ok:#6fd49a;--ok-bg:#12301f;--rev:#a9b8d1;--rev-bg:#1e2a3d;color-scheme:dark}
+/* Each question type has its own accent so users can tell at a glance which checker they are in. */
+:root[data-kind="SAQ"]{--accent:#6a3fb5;--accent-weak:#efe8fb}
+:root[data-kind="OSCE"]{--accent:#0a7280;--accent-weak:#dff2f4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-kind="SAQ"]{--accent:#b79cf2;--accent-weak:#2a2144}:root:not([data-theme="light"])[data-kind="OSCE"]{--accent:#5cc7d6;--accent-weak:#12333a}}
+:root[data-theme="dark"][data-kind="SAQ"]{--accent:#b79cf2;--accent-weak:#2a2144}
+:root[data-theme="dark"][data-kind="OSCE"]{--accent:#5cc7d6;--accent-weak:#12333a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-text-size-adjust:100%}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+h1,h2,h3{text-wrap:balance;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{border-top:5px solid var(--accent);padding:32px 0 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+.eyebrow{margin:0 0 6px;font:500 12px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.top h1{font:600 clamp(26px,5vw,36px)/1.15 var(--serif)}
+.lede{margin:10px 0 0;max-width:62ch;color:var(--muted)}
+.priv{margin:12px 0 0;display:inline-block;font-size:13px;color:var(--ok);background:var(--ok-bg);padding:3px 10px;border-radius:999px}
+.tabs{display:flex;gap:4px;margin-top:20px;flex-wrap:wrap}
+.tab{font:500 15px var(--sans);padding:8px 14px;border:1px solid transparent;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent-weak);color:var(--accent);border-color:var(--line)}
+.tab:hover{color:var(--ink)}
+main{padding:24px 0 64px}
+.view[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.card>h2{font:600 18px/1.3 var(--sans);margin-bottom:4px}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:600 13px var(--sans)}
+.hint{margin:0 0 14px;color:var(--muted);font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px;background:var(--surface)}
+.seg label{padding:9px 20px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked+span{color:var(--accent-ink)}
+.seg label:has(input:checked){background:var(--accent);color:var(--accent-ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:-3px}
+.seg .full{font-weight:400;font-size:13px;opacity:.85;margin-left:6px}
+.seg label::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--dot)}
+.seg label:has(input:checked)::before{background:var(--accent-ink)}
+.seg label[data-k=OBA]{--dot:#1d4ea8}.seg label[data-k=SAQ]{--dot:#6a3fb5}.seg label[data-k=OSCE]{--dot:#0a7280}
+@media (max-width:560px){.seg .full{display:none}.seg label{padding:9px 14px}}
+</style>
+<header class="top"><div class="wrap">
+  <p class="eyebrow">Unofficial prototype, not an MDC product</p>
+  <h1>PQE Question Quality Checker</h1>
+  <p class="lede">Paste or upload a One Best Answer (OBA), Short Answer Question (SAQ) or OSCE station. The checker applies the MDC guidelines for developing PQE questions, explains each failure and shows how to repair it.</p>
+  <p class="priv">Runs entirely in this page. Questions are never uploaded or stored.</p>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-check" aria-selected="true" aria-controls="view-check" type="button">Check a question</button>
+    <button class="tab" role="tab" id="tab-rules" aria-selected="false" aria-controls="view-rules" type="button">Rules applied</button>
+    <button class="tab" role="tab" id="tab-about" aria-selected="false" aria-controls="view-about" type="button">Scoring and limits</button>
+  </div>
+</div></header>
+
+<main><div class="wrap">
+
+<section class="view" id="view-check" role="tabpanel" aria-labelledby="tab-check">
+<style>
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;min-width:0}
+.field>label,.lbl{font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:0 16px}
+@media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+input[type=text],input[type=number],select,textarea{font:400 15px/1.5 var(--sans);color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:90px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.btn{font:500 15px var(--sans);padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn.ghost{background:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--muted);font-size:14px;margin:10px 0;background:var(--surface2)}
+.drop.over{border-color:var(--accent);background:var(--accent-weak)}
+.drop input{display:none}
+.drop label{color:var(--accent);font-weight:500;cursor:pointer;text-decoration:underline}
+.msg{font-size:14px;margin:10px 0 0;color:var(--muted)}
+.msg.warn{color:var(--maj)}
+.msg.good{color:var(--ok)}
+.opt{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.opt .ltr{font:500 14px var(--mono);width:20px;text-align:center}
+.opt .key{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);white-space:nowrap}
+.opt .key input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.part{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--surface2)}
+.part h3{font:600 15px var(--sans);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:8px}
+.chk input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px}
+.chk-note{color:var(--muted);font-size:13px}
+.comphint{font-size:13px;color:var(--muted);margin:-8px 0 14px}
+@media (max-width:520px){.opt{grid-template-columns:auto 1fr auto}.opt .key{grid-column:2/4}}
+</style>
+  <div class="seg" role="radiogroup" aria-label="Question type">
+    <label data-k="OBA"><input type="radio" name="kind" id="kind-oba" value="OBA" checked><span>OBA<span class="full">One Best Answer</span></span></label>
+    <label data-k="SAQ"><input type="radio" name="kind" id="kind-saq" value="SAQ"><span>SAQ<span class="full">Short Answer</span></span></label>
+    <label data-k="OSCE"><input type="radio" name="kind" id="kind-osce" value="OSCE"><span>OSCE<span class="full">Part III station</span></span></label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">1</span>Bring in the question</h2>
+    <p class="hint">Paste the whole item, or upload a Word (.docx) or text file. Labelled options (A. B. C. D.) and an Answer line, (a) (b) (c) parts with (3 marks), and OSCE headings such as Task, Professionalism and Communication are recognised. You can edit everything in step 2.</p>
+    <div class="field"><label for="raw">Question text</label><textarea id="raw" rows="7" placeholder="Paste a question here"></textarea></div>
+    <div class="drop" id="drop"><input type="file" id="file" accept=".docx,.txt,.md,.text"><label for="file">Choose a file</label> or drop it here. Supported: .docx, .txt, .md</div>
+    <div class="row">
+      <button class="btn primary" id="btn-read" type="button">Read into the form</button>
+      <button class="btn ghost sm" id="btn-ex-weak" type="button">Load a flawed example</button>
+      <button class="btn ghost sm" id="btn-ex-good" type="button">Load a stronger example</button>
+    </div>
+    <p class="msg" id="readMsg" role="status"></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Check the details</h2>
+    <p class="hint">These mirror the PQE templates (Appendix C for OBA, D for SAQ, E for OSCE).</p>
+    <div class="grid3">
+      <div class="field"><label for="comp">Outcome or competency (blueprint)</label><select id="comp"></select></div>
+      <div class="field" id="lvl-pa" hidden><label for="levelPA">Level (P and A codes)</label><input type="text" id="levelPA" placeholder="e.g. P5 or P4, A3" autocomplete="off"></div>
+      <div class="field" id="lvl-c"><label for="level">Level (Bloom)</label><select id="level"><option value="">Select</option><option>C1</option><option>C2</option><option>C3</option><option>C4</option><option>C5</option><option>C6</option></select></div>
+    </div>
+    <p class="comphint" id="compHint"></p>
+    <div class="field"><label for="author">Author</label><input type="text" id="author" autocomplete="off"></div>
+
+    <div id="form-oba">
+      <div class="field"><label for="stem">Stem (case scenario, chart, graph or picture)</label><textarea id="stem" rows="5"></textarea></div>
+      <div class="field"><label for="leadIn">Lead-in (question or incomplete sentence)</label><input type="text" id="leadIn" autocomplete="off"></div>
+      <div class="lbl" style="margin-bottom:8px">Options (tick the keyed answer)</div>
+      <div id="opts"></div>
+      <div class="row" style="margin-bottom:14px"><button class="btn sm" id="opt-add" type="button">Add option</button></div>
+    </div>
+
+    <div id="form-saq" hidden>
+      <div class="field"><label for="vignette">Vignette</label><textarea id="vignette" rows="5"></textarea></div>
+      <div id="parts"></div>
+      <div class="row" style="margin-bottom:14px"><button class="btn sm" id="part-add" type="button">Add part</button><span class="chk-note" id="markTotal"></span></div>
+    </div>
+
+    <div id="form-osce" hidden>
+      <div class="field"><label for="oscEquip">Provided at station (equipment, materials, artefacts)</label><textarea id="oscEquip" rows="2"></textarea></div>
+      <div class="grid3"><div class="field"><label for="oscName">Patient&rsquo;s name</label><input type="text" id="oscName" autocomplete="off"></div><div class="field"><label for="oscAge">Age</label><input type="text" id="oscAge" autocomplete="off"></div></div>
+      <div class="field"><label for="oscScenario">Information for candidate (scenario)</label><textarea id="oscScenario" rows="4"></textarea></div>
+      <div class="field"><label for="oscTask">Task or tasks to be performed (one per line)</label><textarea id="oscTask" rows="3"></textarea></div>
+      <div class="lbl" style="margin-bottom:6px">Examiner&rsquo;s checklist (one observable item per line, each marked Satisfactory or Unsatisfactory)</div>
+      <div class="field"><label for="oscD1">1. Professionalism and patient safety</label><textarea id="oscD1" rows="4"></textarea></div>
+      <div class="field"><label for="oscD2">2. Communication skills</label><textarea id="oscD2" rows="3"></textarea></div>
+      <div class="field"><label for="oscD3">3. Diagnostic skills</label><textarea id="oscD3" rows="3"></textarea></div>
+      <div class="field"><label for="oscD4">4. Clinical management</label><textarea id="oscD4" rows="3"></textarea></div>
+      <div class="chk"><input type="checkbox" id="oscGlobal"><label for="oscGlobal">Global rating (Clear Pass, Borderline, Clear Fail) is included</label></div>
+      <div class="chk"><input type="checkbox" id="oscSP"><label for="oscSP">A simulated patient is used</label></div>
+      <div class="field"><label for="oscSPText">Patient or actor instructions (role, history, chief concern, opening statement, behaviour and affect, prompts)</label><textarea id="oscSPText" rows="4"></textarea></div>
+      <div class="field"><label for="oscExam">Instruction to examiner</label><textarea id="oscExam" rows="3"></textarea></div>
+      <div class="field"><label for="oscPrep">Instructions for preparation (station set-up, personnel)</label><textarea id="oscPrep" rows="3"></textarea></div>
+    </div>
+
+    <div class="chk"><input type="checkbox" id="hasImage"><label for="hasImage">This question uses an image, photograph, radiograph or figure<br><span class="chk-note">The checker cannot see images. It checks that any image you mention is declared.</span></label></div>
+    <div class="chk" id="hiResRow" hidden><input type="checkbox" id="hiRes"><label for="hiRes">The image is high resolution and clear at full screen</label></div>
+
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="btn-assess" type="button">Assess question</button>
+      <button class="btn" id="btn-clear" type="button">Clear everything</button>
+    </div>
+  </div>
+
+  <div id="results" aria-live="polite"></div>
+</section>
+
+<section class="view" id="view-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+<style>
+.rtab{width:100%;border-collapse:collapse;font-size:14px}
+.rtab th,.rtab td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.rtab th{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.rtab td.id{font:500 13px var(--mono);white-space:nowrap}
+.scroll-x{overflow-x:auto}
+.prose p,.prose li{max-width:70ch}
+.prose h3{font:600 16px var(--sans);margin:18px 0 6px}
+.prose ul{padding-left:20px;margin:6px 0}
+</style>
+  <div class="card"><h2>Rules applied to OBA items</h2><p class="hint">Source shows whether the rule comes from the guideline text or from established item-writing practice. Heuristic checks use wording patterns and always need a human look.</p><div class="scroll-x"><table class="rtab" id="rt-oba"></table></div></div>
+  <div class="card"><h2>Rules applied to SAQ items</h2><div class="scroll-x"><table class="rtab" id="rt-saq"></table></div></div>
+  <div class="card"><h2>Rules applied to OSCE stations</h2><div class="scroll-x"><table class="rtab" id="rt-osce"></table></div></div>
+</section>
+
+<section class="view" id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+  <div class="card prose">
+    <h2>How scoring works</h2>
+    <p>Every finding is Critical, Major or Minor. Critical findings make an item unusable as written (for example a missing answer key, a prohibited term such as &ldquo;All of the above&rdquo;, or SAQ marks that do not total 10). Major findings breach a stated guideline point or a core item-writing principle. Minor findings weaken the item without breaking a rule.</p>
+    <ul>
+      <li><strong>Return to author:</strong> any Critical finding, or three or more Major findings.</li>
+      <li><strong>Major revision:</strong> one or two Major findings.</li>
+      <li><strong>Minor revision:</strong> Minor findings only.</li>
+      <li><strong>Meets the automated checks:</strong> no findings. The item is ready for committee vetting only after the reviewer judgement checks are also confirmed.</li>
+    </ul>
+    <p>OSCE stations use the same scale. The quality index starts at 100 and loses 30 for each Critical, 12 for each Major and 4 for each Minor finding. The five principle bars (Clarity, Reliability, Validity, Authenticity, Fairness) are the five principles in section 5.0 of the guideline; each finding is tagged to one of them and the bar loses twice the finding&rsquo;s penalty.</p>
+    <h3>What the software cannot judge</h3>
+    <p>It cannot decide whether the key is clinically correct, whether distractors are plausible, whether the content is current, or whether an image is adequate. These appear as reviewer judgement checks that a person must confirm. Checks marked Heuristic infer meaning from wording and can be wrong, so read the evidence shown before acting on them.</p>
+    <h3>OSCE stations</h3><p>The OSCE rules follow section 5.0 (Part III) and the Appendix E template. They check the paperwork that makes a station standardised: scenario, task, checklist, global rating, simulated patient script and examiner instructions. They cannot watch a performance, judge whether a checklist item reflects safe practice, or check that the ten-station circuit tests each domain at least five times. Those appear as reviewer judgement checks. Competencies 33, 34 and 38 are examined in Part II and are not offered here.</p><h3>Levels and verbs</h3>
+    <p>The check of lead-in or command words against the declared level uses a general Bloom verb list and a few lead-in patterns. The official MDC verb list is in Appendix B of the guideline (a set of tables, supplied as images). It can be loaded into the VERB_MAX table in this page&rsquo;s script to replace the general list.</p>
+    <h3>Evidence behind the item-writing rules</h3>
+    <p>Rules marked &ldquo;Good item-writing practice&rdquo; come from the wider literature, not the PQE text. The evidence on how much item-writing flaws change results is mixed. Downing (2005, <em>Advances in Health Sciences Education</em>) reported that flawed items add construct-irrelevant variance and disadvantage some medical students. Tarrant and Ware (2008, <em>Medical Education</em> 42:198 to 206) found flawed items common in high-stakes nursing tests but not disadvantaging borderline students. Ali and Ruit (2015, <em>Perspectives on Medical Education</em> 4:244 to 251) reported that correcting flaws and raising the tested cognitive level improved discrimination. Because of this mixed picture, the checker keeps guideline rules and good practice separate in every report.</p>
+    <h3>Source and status</h3>
+    <p>Rules follow <em>Guidelines for Developing Questions for Professional Qualifying Examination (PQE) under Dental Act 2018</em>, endorsed by the Malaysian Dental Council at its 17th meeting on 7 April 2025. This page is an unofficial prototype and not an MDC product. Competency 60 is printed as &ldquo;C12&rdquo; in the guideline, so its level is not checked.</p>
+  </div>
+</section>
+
+</div></main>
+
+<style>
+.verdict{border-radius:12px;border:1px solid var(--line);padding:20px;margin-bottom:16px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.verdict.t-critical{background:var(--crit-bg);border-color:var(--crit)}.verdict.t-major{background:var(--maj-bg);border-color:var(--maj)}.verdict.t-minor{background:var(--min-bg);border-color:var(--min)}.verdict.t-pass{background:var(--ok-bg);border-color:var(--ok)}
+.verdict h2{font:600 22px/1.25 var(--serif)}
+.verdict.t-critical h2{color:var(--crit)}.verdict.t-major h2{color:var(--maj)}.verdict.t-minor h2{color:var(--min)}.verdict.t-pass h2{color:var(--ok)}
+.verdict p{margin:6px 0 0;font-size:14px}
+.score{text-align:center;font:600 40px/1 var(--serif);font-variant-numeric:tabular-nums}.score small{display:block;font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+@media (max-width:520px){.verdict{grid-template-columns:1fr}.score{text-align:left}}
+.pbars{display:grid;gap:8px}
+.pb{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;font-size:14px}
+.pb .track{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.pb .fill{height:100%;border-radius:6px}
+.pb .n{font:500 13px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.f{border:1px solid var(--line);border-left-width:6px;border-radius:10px;background:var(--surface);padding:16px 18px;margin-bottom:12px}
+.f.s-critical{border-left-color:var(--crit)}.f.s-major{border-left-color:var(--maj)}.f.s-minor{border-left-color:var(--min)}
+.fh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.pill{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.pill.critical{background:var(--crit-bg);color:var(--crit)}.pill.major{background:var(--maj-bg);color:var(--maj)}.pill.minor{background:var(--min-bg);color:var(--min)}
+.chip{font:400 12px var(--mono);padding:2px 8px;border-radius:6px;background:var(--rev-bg);color:var(--rev)}
+.f h3{font:600 16px/1.35 var(--sans);margin-bottom:6px}
+.f .lab{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 2px}
+.f p{margin:0;max-width:72ch}
+.ev{margin:6px 0 0;padding:8px 12px;background:var(--surface2);border-radius:6px;font:400 13px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
+.fix{background:var(--ok-bg);border-radius:8px;padding:10px 12px}
+.sec-title{font:600 18px var(--sans);margin:24px 0 10px}
+details.pass{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 16px;margin-bottom:12px}
+details.pass summary{cursor:pointer;font-weight:500}
+details.pass ul{margin:10px 0 0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:14px}
+details.pass li span.ok{color:var(--ok);font-weight:600;margin-right:6px}
+.judge label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.judge label:last-child{border-bottom:0}
+.judge input{margin-top:5px;accent-color:var(--accent);width:17px;height:17px;flex:none}
+.judge .ref{display:block;font:400 12px var(--mono);color:var(--muted)}
+.status{margin-top:12px;padding:10px 14px;border-radius:8px;font-weight:500;background:var(--rev-bg);color:var(--rev)}
+.status.ready{background:var(--ok-bg);color:var(--ok)}
+.copybox{width:100%;min-height:160px;margin-top:10px;font:400 13px/1.5 var(--mono)}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/* PQE Question Quality Engine. Pure functions, no DOM. Rules trace to the MDC PQE Guidelines (endorsed 7 April 2025). */
+const PQE = (() => {
+'use strict';
+
+/* ---------- Reference data ---------- */
+const LEVEL_NUM = { C1: 1, C2: 2, C3: 3, C4: 4, C5: 5, C6: 6 };
+const COMPETENCIES = [
+  [1,1,'C2','Explain the interactions between general health, oral health, nutrition, drugs and diseases that impact dental care'],
+  [2,1,'C3','Apply the principles of oral health promotion and disease prevention'],
+  [3,1,'C3','Relate basic structure of the human body at organ, tissue, cellular and molecular levels and its functions'],
+  [4,1,'C2','Explain the aetiology and pathogenesis of systemic conditions and disease processes affecting the human body including the orofacial region'],
+  [5,1,'C4','Distinguish the sign and symptom of orofacial diseases and related systemic conditions'],
+  [6,1,'C4','Differentiate normal and abnormal orofacial development'],
+  [7,1,'C3','Apply radiographic techniques and radiation safety in the practice of dentistry'],
+  [8,1,'C4','Justify relevant investigative procedures available to aid the diagnosis and management of oral diseases'],
+  [9,1,'C2','Explain the pharmacotherapeutics of drugs commonly used in dentistry'],
+  [10,1,'C3','Apply the principles of occlusion and its significance in the management of orofacial diseases and conditions'],
+  [11,1,'C4','Distinguish local anaesthesia in the control of pain related to dentistry'],
+  [12,1,'C1','Describe sedation and general anaesthesia in the control of pain related to dentistry'],
+  [13,1,'C2','Interpret cranio-facial form and relationships, including deviation from the norm'],
+  [14,1,'C3','Apply the concepts of dento-facial aesthetics'],
+  [15,1,'C4','Differentiate the principles of restoration and replacement of primary and permanent dentition'],
+  [16,1,'C2','Comprehend the treatment needs of various target groups including special needs'],
+  [17,1,'C3','Plan the treatment needs for geriatric patients'],
+  [18,1,'C3','Apply principles and methods of sterilisation, disinfection and antisepsis to prevent cross-infection'],
+  [19,1,'C3','Demonstrate the influence of behavioural, social and environmental factors on the delivery of oral health care'],
+  [20,1,'C4','Justify the selection of dental materials based on the science and applications and related environmental issues'],
+  [21,1,'C3','Apply principles of exodontia and minor oral surgical procedures'],
+  [22,1,'C2','Explain the methods of prevention and management of common medical and dental emergencies'],
+  [23,1,'C2','Explain the principles of management of oro-maxillo-facial trauma'],
+  [24,2,'C4','Justify decision making for oral health care management'],
+  [25,2,'C3','Apply evidence-based approach in the practice of dentistry'],
+  [53,7,'C2','Explain concepts in planning and management of general dental practice in compliance with relevant regulations, policies and protocols'],
+  [54,7,'C2','Explain the principles of managing oral health care programme'],
+  [58,9,'C3','Comprehend the Code of Professional Conduct from the Malaysian Dental Council'],
+  [59,9,'C2','Comprehend the laws and regulations related to the practice of dentistry in Malaysia'],
+  [60,9,null,'Relate the professional duties of care in dentistry in line with the Patients\u2019 Charter (printed as C12 in the guideline; confirm the level with the committee)'],
+  [55,7,'P5','Organize a community programme to improve the oral health of the public (practical domain)'],
+  [61,9,'P4','Demonstrate the ability to obtain informed consent and respect confidentiality of patient record (practical and affective)'],
+  [62,9,'P4','Demonstrate ethical values and professional behaviour towards patients, the dental team and other health care personnel (practical and affective)'],
+  [63,9,'A3','Recognise the limitations of their clinical skills and refer accordingly (affective)']
+].map(([id, plo, level, text]) => ({ id, plo, level, text, practical: !level || !/^C/.test(level) ? !!level : false }));
+const PLO_NAMES = { 1: 'PLO 1 Knowledge and understanding', 2: 'PLO 2 Cognitive', 7: 'PLO 7 Entrepreneurial skills', 9: 'PLO 9 Ethics and professionalism' };
+const compById = id => COMPETENCIES.find(c => c.id === Number(id)) || null;
+
+/* Indicative verb ceilings (highest level the verb can reach). Replace with the MDC taxonomy verb list (Appendix B) if desired. */
+const VERB_MAX = {
+  list:2, state:2, name:2, define:2, recall:2, label:2, identify:2, recognise:2, recognize:2, mention:2, give:2, write:2,
+  describe:2, outline:2, summarise:2, summarize:2,
+  explain:3, interpret:3, discuss:3, illustrate:3, relate:3, calculate:3, apply:3, demonstrate:3, select:3, choose:3, prescribe:3, use:3, plan:3, classify:3, determine:3,
+  distinguish:4, differentiate:4, compare:4, contrast:4, analyse:4, analyze:4, diagnose:4, suggest:4, propose:4, advise:4, recommend:4, prioritise:4, prioritize:4,
+  justify:5, evaluate:5, assess:5, critique:5, appraise:5, formulate:6, design:6, construct:6, develop:6
+};
+const OPEN_VERBS = /\b(discuss|comment on|write (short )?notes? on|what do you know|elaborate|briefly (describe|explain|discuss)|tell us about)\b/i;
+
+const STOP = new Set('about above after again against because before being below between could during further having itself might other should their there these those through under until which while would patient patients following dental tooth teeth dentist'.split(' '));
+const words = t => (t.toLowerCase().match(/[a-z][a-z'\-]*/g) || []);
+const contentWords = (t, min = 5) => [...new Set(words(t).filter(w => w.length >= min && !STOP.has(w)))];
+const wc = t => (t.trim() ? t.trim().split(/\s+/).length : 0);
+const norm = t => words(t).join(' ');
+const jaccard = (a, b) => { const A = new Set(words(a)), B = new Set(words(b)); const i = [...A].filter(x => B.has(x)).length; const u = new Set([...A, ...B]).size; return u ? i / u : 0; };
+const q = t => '\u201C' + t.trim().replace(/\s+/g, ' ') + '\u201D';
+const clip = (t, n = 140) => { t = t.trim().replace(/\s+/g, ' '); return t.length > n ? t.slice(0, n - 1) + '\u2026' : t; };
+
+const CLINICAL_CUES = /\b(\d{1,3}[- ]?(?:year|yr|month|week)s?[- ]old|years? old|patient|presents?|presented|presenting|complains?|complained|history of|examination|on examination|radiograph|opg|bitewing|periapical|swelling|pain|lesion|mobility|probing|bleeding|medication|allerg\w+|referred|attends?|attended|clinic|parent|mother|father|child|boy|girl|man|woman|gingiva\w*|caries|carious|ulcer|biopsy|extraction|impression|prescri\w+)\b/gi;
+const IMG_NOUN = '(?:figure|fig\\.|image|photograph|photo|picture|radiograph|opg|panoramic|bitewing|periapical|cephalogram|histolog\\w+|clinical picture|diagram|chart|graph)';
+const IMAGE_REF = new RegExp('\\b(?:' + '(?:figure|fig\\.|image|photograph|photo|picture|diagram|chart|graph)\\b|' + IMG_NOUN + '\\b[^.?]{0,25}\\b(?:shown|below|above|illustrated|provided|attached|displayed)\\b|\\b(?:shown|illustrated|displayed|refer to|see|study|examine|review)\\b[^.?]{0,25}\\b' + IMG_NOUN + ')', 'i');
+const NUMW = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8 };
+
+const principleList = ['Clarity', 'Reliability', 'Validity', 'Authenticity', 'Fairness'];
+
+/* ---------- Parsing of pasted or uploaded text ---------- */
+function protectAbbr(t) { return t.replace(/\b(Dr|Mr|Mrs|Ms|Prof|vs|approx|e\.g|i\.e|etc|No|Fig|Ave)\./g, m => m.replace('.', '\u0001')); }
+function restoreAbbr(t) { return t.replace(/\u0001/g, '.'); }
+function sentences(t) { return protectAbbr(t).split(/(?<=[?!])\s+|(?<=\.)\s+(?=[A-Z(])/).map(restoreAbbr).map(s => s.trim()).filter(Boolean); }
+
+function extractMeta(lines) {
+  const meta = {}; const rest = [];
+  for (const ln of lines) {
+    let m;
+    if ((m = ln.match(/^\s*author\s*[:\-]\s*(.*)$/i))) { meta.author = m[1].trim(); continue; }
+    if ((m = ln.match(/^\s*(?:outcome\s*\/?\s*competency[^:]*|competency[^:]*)\s*[:\-]\s*(.*)$/i))) { const n = m[1].match(/\d+/); if (n) meta.competencyId = Number(n[0]); continue; }
+    if ((m = ln.match(/^\s*level[^:]*[:\-]\s*(.*)$/i))) { const n = m[1].match(/C\s*([1-6])/i); if (n) meta.level = 'C' + n[1]; continue; }
+    if (/^\s*(date vetted|item analysis|coding)\b/i.test(ln)) continue;
+    rest.push(ln);
+  }
+  return { meta, rest };
+}
+
+function parseOBA(text) {
+  const lines = text.replace(/\r/g, '').split('\n');
+  const { meta, rest } = extractMeta(lines);
+  let body = rest.join('\n');
+  let answer = '';
+  const am = body.match(/(?:^|\n|\s)(?:correct\s+)?(?:answer|ans\.?|key)\s*[:\-=]\s*\(?([A-Ha-h])\b[^\n]*/i);
+  if (am) { answer = am[1].toUpperCase(); body = body.replace(am[0], ''); }
+  const bl = body.split('\n');
+  const optRe = /^\s*\(?([A-Ha-h])[\.\)\:]\s*(.*)$/;
+  let first = -1;
+  for (let i = 0; i < bl.length; i++) { const m = bl[i].match(optRe); if (m && m[1].toUpperCase() === 'A') { first = i; break; } }
+  let stemText = '', options = [];
+  if (first >= 0) {
+    stemText = bl.slice(0, first).join('\n');
+    let expect = 'A'.charCodeAt(0), cur = null;
+    for (let i = first; i < bl.length; i++) {
+      const m = bl[i].match(optRe);
+      if (m && m[1].toUpperCase().charCodeAt(0) === expect) { cur = { label: m[1].toUpperCase(), text: m[2].trim() }; options.push(cur); expect++; }
+      else if (cur && bl[i].trim()) cur.text += ' ' + bl[i].trim();
+    }
+  } else if (!/[A-H][\.\)]\s/.test(body) && (() => {
+      const nl = bl.map(x => x.trim()).filter(Boolean); let li = -1;
+      for (let i = nl.length - 1; i >= 0; i--) if (/[?:]\s*$/.test(nl[i]) || /(_{2,}|\u2026)\s*$/.test(nl[i])) { li = i; break; }
+      const tail = li >= 0 ? nl.slice(li + 1) : [];
+      if (tail.length >= 3 && tail.length <= 6 && tail.every(x => x.length < 200)) {
+        stemText = nl.slice(0, li + 1).join('\n');
+        options = tail.map((t, i) => ({ label: String.fromCharCode(65 + i), text: t }));
+        return true;
+      }
+      return false; })()) {
+    /* unlabelled options (for example Word auto-numbering) were labelled A, B, C in order */
+  } else {
+    const flat = body.replace(/\n+/g, ' ');
+    const re = /(?:^|\s)\(?([A-H])[\.\)]\s/g; const pos = []; let m, exp = 65;
+    while ((m = re.exec(flat))) { if (m[1].charCodeAt(0) === exp) { pos.push({ l: m[1], s: m.index, e: re.lastIndex }); exp++; } }
+    if (pos.length >= 2 && pos[0].l === 'A') {
+      stemText = flat.slice(0, pos[0].s);
+      pos.forEach((p, i) => options.push({ label: p.l, text: flat.slice(p.e, i + 1 < pos.length ? pos[i + 1].s : flat.length).trim() }));
+    } else stemText = body;
+  }
+  stemText = stemText.replace(/^\s*(?:question\s*)?\d+[\.\)]\s*/i, '').trim();
+  let stem = stemText, leadIn = '';
+  const lines2 = stemText.split('\n').map(s => s.trim()).filter(Boolean);
+  if (lines2.length) {
+    const lastLine = lines2[lines2.length - 1];
+    const ss = sentences(lastLine); const last = ss[ss.length - 1] || '';
+    const looksLead = /[?:]\s*$/.test(last) || /(_{2,}|\.{3}|\u2026)\s*$/.test(last) || /\b(following|most likely|most appropriate|best|which|what|how|why)\b/i.test(last) && /^(which|what|how|why|who|when|where|the most|the best|this|these|regarding|concerning|with regard)/i.test(last);
+    if (looksLead) { leadIn = last; const before = ss.slice(0, -1).join(' '); stem = [...lines2.slice(0, -1), before].filter(Boolean).join('\n'); }
+    else stem = lines2.join('\n');
+  }
+  return { author: meta.author || '', competencyId: meta.competencyId || '', level: meta.level || '', stem: stem.trim(), leadIn: leadIn.trim(), options, answer };
+}
+
+function parseSAQ(text) {
+  const lines = text.replace(/\r/g, '').split('\n');
+  const { meta, rest } = extractMeta(lines);
+  const partRe = /^\s*\(?([a-h])[\)\.]\s+(.*)$/i;
+  const ansRe = /^\s*(?:model\s+)?(answers?|ans|marking scheme|key)\s*[:\-]\s*(.*)$/i;
+  const vign = []; const parts = []; let cur = null, mode = 'v', expect = 97;
+  for (const ln of rest) {
+    if (/^\s*total\b/i.test(ln)) continue;
+    let m = ln.match(partRe);
+    if (m && m[1].toLowerCase().charCodeAt(0) === expect) { cur = { question: m[2], marks: '', answer: '' }; parts.push(cur); mode = 'q'; expect++; continue; }
+    if ((m = ln.match(ansRe)) && cur) { mode = 'a'; if (m[2].trim()) cur.answer += (cur.answer ? '\n' : '') + m[2].trim(); continue; }
+    if (mode === 'v') vign.push(ln);
+    else if (mode === 'q') cur.question += ' ' + ln.trim();
+    else if (ln.trim()) cur.answer += (cur.answer ? '\n' : '') + ln.trim();
+  }
+  parts.forEach(p => {
+    let m = p.question.match(/[\(\[]\s*(\d+)\s*(?:marks?|m)?\s*[\)\]]/i) || p.question.match(/\b(\d+)\s*marks?\b/i);
+    if (m) { p.marks = Number(m[1]); p.question = p.question.replace(m[0], ''); }
+    p.question = p.question.replace(/\s+/g, ' ').trim();
+  });
+  const vignette = vign.join('\n').replace(/^\s*(?:question\s*)?\d+[\.\)]\s*/i, '').replace(/^\s*vignette\s*[:\-]?\s*/i, '').trim();
+  return { author: meta.author || '', competencyId: meta.competencyId || '', level: meta.level || '', vignette, parts };
+}
+
+/* ---------- Rule framework ---------- */
+function runRules(rules, ctx) {
+  const findings = [], passed = [], skipped = [];
+  for (const r of rules) {
+    if (r.applies && !r.applies(ctx)) { skipped.push(r); continue; }
+    const out = r.run(ctx) || [];
+    if (out.length) out.forEach(f => findings.push(Object.assign({ ruleId: r.id, rule: r.title, ref: r.ref, basis: r.basis, principle: r.principle, heuristic: !!r.heuristic }, f)));
+    else passed.push(r);
+  }
+  const order = { critical: 0, major: 1, minor: 2 };
+  findings.sort((a, b) => order[a.severity] - order[b.severity] || a.ruleId.localeCompare(b.ruleId));
+  return { findings, passed, skipped };
+}
+
+function summarise(findings, kind) {
+  const n = { critical: 0, major: 0, minor: 0 };
+  findings.forEach(f => n[f.severity]++);
+  const pen = { critical: 30, major: 12, minor: 4 };
+  const score = Math.max(0, 100 - n.critical * pen.critical - n.major * pen.major - n.minor * pen.minor);
+  let verdict, tone;
+  if (n.critical > 0 || n.major >= 3) { verdict = 'Return to author: does not meet the PQE standard'; tone = 'critical'; }
+  else if (n.major > 0) { verdict = 'Major revision required'; tone = 'major'; }
+  else if (n.minor > 0) { verdict = 'Minor revision required'; tone = 'minor'; }
+  else { verdict = 'Meets the automated PQE checks'; tone = 'pass'; }
+  const principles = {};
+  principleList.forEach(p => { principles[p] = 100; });
+  findings.forEach(f => { principles[f.principle] = Math.max(0, (principles[f.principle] ?? 100) - pen[f.severity] * 2); });
+  return { counts: n, score, verdict, tone, principles };
+}
+
+/* ---------- OBA rules ---------- */
+function obaCtx(item) {
+  const opts = (item.options || []).map(o => ({ label: o.label, text: (o.text || '').trim() }));
+  const comp = compById(item.competencyId);
+  const stem = (item.stem || '').trim(), leadIn = (item.leadIn || '').trim();
+  const correct = opts.find(o => o.label === (item.answer || '').toUpperCase()) || null;
+  const expected = comp && comp.level && /^C/.test(comp.level) ? LEVEL_NUM[comp.level] : null;
+  const cues = [...new Set((stem.match(CLINICAL_CUES) || []).map(s => s.toLowerCase()))];
+  return { item, opts, comp, stem, leadIn, correct, expected, cues, hasImage: !!item.hasImage, scan: leadIn + ' ' + opts.map(o => o.text).join(' ') };
+}
+const ABS_CRIT = [/\ball of the above\b/i, /\bnone of the above\b/i, /\b(all|none|any) of (these|the (options|answers|choices|following))\b/i, /\ball (are|is) (true|correct)\b/i, /\ball (are|is) (false|incorrect)\b/i, /\bexcept\b/i];
+const ABS_MAJ = /\b(never|always|only|solely|exclusively|invariably)\b/gi;
+const VAGUE_MAJ = /\b(usually|often|sometimes|frequently|rarely|occasionally|commonly|typically|generally|normally|mostly|seldom)\b/gi;
+const VAGUE_MIN = /\b(may|might|could|possibly|probably|perhaps)\b/gi;
+const COMBO = /^\s*(?:both\s+)?\(?[A-E]\)?\s*(?:and|&|,|or)\s*\(?[A-E]\)?\b/i;
+
+const OBA_RULES = [
+ { id:'O01', title:'Competency, level and author recorded', ref:'Appendix C; section 5.0(h)', basis:'guideline', principle:'Validity',
+   run(c){ const o=[]; const it=c.item;
+     if(!it.competencyId) o.push({severity:'major', found:'No blueprint competency has been selected.', evidence:[], why:'Section 5.0(h) requires every question to be aligned to a national competency, and Appendix C makes the competency a mandatory field. Without it the item cannot be placed on the assessment blueprint, which weakens content validity.', fix:'Select the competency (1 to 25, 53, 54, 58 to 60) that the question is written to test. If you cannot choose one competency, the item is probably testing more than one outcome and should be split.'});
+     else if(c.comp && c.comp.practical) o.push({severity:'minor', found:'Competency '+c.comp.id+' is a practical or affective competency that is mainly examined in the OSCE (Part III).', evidence:[clip(c.comp.text)], why:'The Part I blueprint (7.1) draws OBA items from cognitive outcomes. A practical or affective competency tested in writing measures knowledge about the skill, not the skill, and may not match the blueprint.', fix:'Confirm with the Examination Committee that this competency is allowed in Part I. Otherwise choose the cognitive competency that sits underneath the skill.'});
+     if(!it.level) o.push({severity:'major', found:'No Bloom\u2019s taxonomy level has been declared.', evidence:[], why:'Appendix C requires the level, and section 1.0 states that a question must be designed at the expected level of outcome defined by the competency document.', fix:'Enter the level (C1 to C6) given for the competency in the blueprint and make sure the lead-in demands that level.'});
+     if(!(it.author||'').trim()) o.push({severity:'minor', found:'Author is blank.', evidence:[], why:'Appendix C records the author so that the vetting committee can return the item for revision.', fix:'Add the author\u2019s name or code.'});
+     return o; } },
+ { id:'O02', title:'Declared level matches the competency level', ref:'Section 1.0 (Good question design); Appendix C', basis:'guideline', principle:'Validity',
+   applies:c=>!!c.expected && !!c.item.level, run(c){
+     if(c.item.level!==c.comp.level) return [{severity:'major', found:'You declared '+c.item.level+' but competency '+c.comp.id+' is listed at '+c.comp.level+'.', evidence:[clip(c.comp.text)], why:'The guideline requires the question to sit at the level of outcome set by the competency document. A mismatch means the paper no longer samples the blueprint as intended.', fix:'Either write the item at '+c.comp.level+' (and declare it), or choose a competency whose listed level is '+c.item.level+'.'}];
+     return []; } },
+ { id:'O03', title:'Stem is a realistic clinical scenario, chart, graph or picture', ref:'Section 5.0, OBA step (b) and (g)', basis:'guideline', principle:'Authenticity',
+   run(c){ const n=wc(c.stem);
+     if(c.hasImage && n>=8) return [];
+     const weak = n<25 || c.cues.length<2;
+     if(!weak) return [];
+     const sev = c.expected && c.expected<=2 ? 'minor' : 'major';
+     return [{severity:sev, found:(n===0?'The stem is empty.':'The stem has '+n+' words and '+c.cues.length+' distinct clinical cue'+(c.cues.length===1?'':'s')+'; it does not read as a case scenario.'), evidence:c.cues.length?['Cues found: '+c.cues.join(', ')]:[], why:'Section 5.0(b) says the stem should be a case scenario, event, situation, chart, graph or picture, and 5.0(g) says items should test problems met in clinical practice. A bare recall stem rewards memorised facts and fails the authenticity principle. Severity is Minor only for C1 and C2 competencies, where a short stem can be defensible.', fix:'Write a short patient vignette: age and sex, presenting complaint, relevant medical and dental history, key findings, and any investigation result. Include only details the candidate needs. Then ask a single question about that patient.'}]; } },
+ { id:'O04', title:'Lead-in is present and correctly formed', ref:'Section 5.0, OBA step (c)', basis:'guideline', principle:'Clarity',
+   run(c){ const l=c.leadIn;
+     if(!l) return [{severity:'critical', found:'There is no lead-in (question or incomplete sentence) after the stem.', evidence:[], why:'Step (c) of section 5.0 requires a lead-in. Without it the candidate cannot tell what is being asked, so the item cannot be keyed fairly.', fix:'End the stem with one direct question, such as \u201CWhich of the following is the most appropriate next step?\u201D, or an incomplete sentence that each option completes.'}];
+     const o=[]; if(/\.\s*$/.test(l)&&!/\?\s*$/.test(l)) o.push({severity:'minor', found:'The lead-in ends as a full statement.', evidence:[q(l)], why:'A lead-in should be a question or an incomplete sentence so the options answer or complete it.', fix:'Turn it into a question ending with a question mark, or end it with a colon or the opening of a sentence the options complete.'});
+     return o; } },
+ { id:'O05', title:'Lead-in is focused (cover-the-options test)', ref:'Section 1.0 (straightforward for those who know); 5.0(c)', basis:'practice', principle:'Reliability', applies:c=>!!c.leadIn,
+   run(c){ const l=c.leadIn;
+     const vague=/^\s*(?:regarding|concerning|with regard to|about|in relation to)\b/i.test(l) || /\bwhich\b[^?]{0,40}\b(statement|option|answer)s?\b[^?]{0,60}\b(true|correct|false|incorrect|right|wrong|accurate)\b/i.test(l) || /^\s*which of the following\s+(?:is|are)\s+(?:true|correct|false|incorrect)\s*\??\s*$/i.test(l);
+     if(!vague) return [];
+     return [{severity:'major', found:'The lead-in is a general or true/false prompt, not a focused question.', evidence:[q(l)], why:'A knowledgeable candidate should be able to answer before reading the options. A lead-in such as \u201Cwhich statement is true\u201D turns the item into several true/false judgements, which blurs what is measured and lowers reliability.', fix:'Name the task: the diagnosis, next step, mechanism, material, drug or instrument being sought, and make the stem supply the facts needed to choose.'}]; } },
+ { id:'O06', title:'Lead-in is positively worded (no negative or double negative)', ref:'Section 5.0(f); Clarity', basis:'guideline', principle:'Clarity', applies:c=>!!c.leadIn,
+   run(c){ const m=c.leadIn.match(/\b(not|incorrect|false|least|except|no)\b/gi); if(!m) return [];
+     const optNeg=c.opts.filter(o=>/\b(not|no|without|never|cannot)\b/i.test(o.text));
+     return [{severity:'major', found:'The lead-in contains a negative ('+[...new Set(m.map(s=>s.toLowerCase()))].join(', ')+')'+(optNeg.length?' and '+optNeg.length+' option'+(optNeg.length>1?'s are':' is')+' also negative, creating a double negative':'')+'.', evidence:[q(c.leadIn)], why:'Section 5.0(f) tells writers to avoid ambiguous or absolute terms such as \u201CExcept\u201D. Negative lead-ins make candidates hold four true statements and look for one false one, which tests reading care more than competence and hurts clarity.', fix:'Rewrite so the correct option is the true, best or most appropriate one. For example, change \u201Cwhich is NOT a feature of X?\u201D into \u201Cwhich feature best distinguishes X from Y?\u201D.'}]; } },
+ { id:'O07', title:'No prohibited or absolute terms (Except, Never, Always, Only, All/None of the above)', ref:'Section 5.0(f)', basis:'guideline', principle:'Clarity',
+   run(c){ const o=[]; const crit=new Set();
+     ABS_CRIT.forEach(re=>{ const m=c.scan.match(re); if(m) crit.add(m[0].toLowerCase()); });
+     if(crit.size) o.push({severity:'critical', found:'Prohibited term'+(crit.size>1?'s':'')+' used: '+[...crit].join(', ')+'.', evidence:[...c.opts.filter(x=>ABS_CRIT.some(re=>re.test(x.text))).map(x=>x.label+'. '+clip(x.text,90)), ...(ABS_CRIT.some(re=>re.test(c.leadIn))?[q(c.leadIn)]:[])], why:'Section 5.0(f) lists these terms by name as ones to avoid. \u201CAll of the above\u201D and \u201CNone of the above\u201D let candidates answer by partial knowledge and make item statistics unreliable; \u201CExcept\u201D forces a negative reading.', fix:'Delete the term. Replace \u201CAll/None of the above\u201D with a fourth distinct, plausible distractor of the same category. Replace \u201CExcept\u201D items by reversing the question so one option is clearly best.'});
+     const am=[...new Set((c.scan.match(ABS_MAJ)||[]).map(s=>s.toLowerCase()))];
+     if(am.length) o.push({severity:'major', found:'Absolute term'+(am.length>1?'s':'')+' in the lead-in or options: '+am.join(', ')+'.', evidence:c.opts.filter(x=>new RegExp(ABS_MAJ.source,'i').test(x.text)).map(x=>x.label+'. '+clip(x.text,90)), why:'Absolutes such as never, always and only are rarely strictly true in clinical practice, so test-wise candidates discard those options without knowing the content. The guideline lists them as terms to avoid.', fix:'Remove the absolute and state the real condition, for example \u201Cafter 6 weeks\u201D instead of \u201Conly after 6 weeks\u201D, or make the claim specific enough to be defensible.'});
+     const combo=c.opts.filter(x=>COMBO.test(x.text));
+     if(combo.length) o.push({severity:'major', found:'Combination options (such as \u201CA and B\u201D) are used.', evidence:combo.map(x=>x.label+'. '+clip(x.text,90)), why:'Combination options behave like \u201Call of the above\u201D: a candidate who knows two items can eliminate others, and the single-best-answer format is lost.', fix:'Offer four stand-alone options, each a single complete answer.'});
+     return o; } },
+ { id:'O08', title:'Four options (A to D) as in the PQE template', ref:'Appendix C', basis:'guideline', principle:'Validity',
+   run(c){ const n=c.opts.length;
+     if(n<3) return [{severity:'critical', found:'Only '+n+' option'+(n===1?'':'s')+' supplied.', evidence:[], why:'An OBA item needs a keyed answer plus several plausible distractors; with fewer than three options the item is essentially guessable.', fix:'Provide four options labelled A to D, one correct answer and three plausible distractors of the same category.'}];
+     if(n!==4) return [{severity:'major', found:n+' options supplied; the Appendix C template shows four (A to D).', evidence:[], why:'The PQE template standardises the number of options so that item statistics and standard setting are comparable across the bank.', fix:n>4?'Remove the weakest distractor so that four options remain.':'Add one more plausible distractor from the same category as the other options.'}];
+     return []; } },
+ { id:'O09', title:'Answer key is given and valid; no empty options', ref:'Appendix C (ANSWER)', basis:'guideline', principle:'Reliability',
+   run(c){ const o=[]; const a=(c.item.answer||'').toUpperCase();
+     if(!a) o.push({severity:'critical', found:'No answer key is recorded.', evidence:[], why:'Appendix C requires the keyed answer. An unkeyed item cannot be vetted or marked.', fix:'Record the single best answer.'});
+     else if(!c.correct) o.push({severity:'critical', found:'The key \u201C'+a+'\u201D does not match any option.', evidence:[c.opts.map(x=>x.label).join(', ')], why:'A key that points to a missing option makes the item unusable.', fix:'Correct the key or the option labels.'});
+     const empty=c.opts.filter(x=>!x.text); if(empty.length) o.push({severity:'critical', found:'Option'+(empty.length>1?'s':'')+' '+empty.map(x=>x.label).join(', ')+' '+(empty.length>1?'are':'is')+' empty.', evidence:[], why:'An empty option cannot function as a distractor.', fix:'Write a plausible distractor or remove the option.'});
+     return o; } },
+ { id:'O10', title:'Options are distinct (no duplicates or near duplicates)', ref:'Section 5.0(a) Clarity; 1.0', basis:'guideline', principle:'Clarity', applies:c=>c.opts.length>1,
+   run(c){ const o=[]; for(let i=0;i<c.opts.length;i++) for(let j=i+1;j<c.opts.length;j++){ const a=c.opts[i], b=c.opts[j]; if(!a.text||!b.text) continue;
+       if(norm(a.text)===norm(b.text)) o.push({severity:'critical', found:'Options '+a.label+' and '+b.label+' are identical.', evidence:[a.label+'. '+clip(a.text,90)], why:'Duplicate options leave the item without a single best answer.', fix:'Replace one with a distinct, plausible distractor.'});
+       else if(wc(a.text)>=4 && jaccard(a.text,b.text)>=0.85) o.push({severity:'major', found:'Options '+a.label+' and '+b.label+' are almost the same ('+Math.round(jaccard(a.text,b.text)*100)+'% word overlap).', evidence:[a.label+'. '+clip(a.text,90), b.label+'. '+clip(b.text,90)], why:'Near-identical options usually hide two defensible answers or one wasted distractor, and invite appeals.', fix:'Make the difference between them clinically meaningful, or replace one.'}); }
+     return o; } },
+ { id:'O11', title:'Options belong to the same category and have parallel form', ref:'Section 5.0(e)', basis:'guideline', principle:'Fairness', heuristic:true, applies:c=>c.opts.length>=3,
+   run(c){ const o=[]; const lens=c.opts.map(x=>wc(x.text)); const mx=Math.max(...lens), mn=Math.max(1,Math.min(...lens));
+     const numeric=c.opts.filter(x=>/^\s*[\d.,%\s\-a-z]{0,12}\d/i.test(x.text)&&wc(x.text)<=4).length;
+     const sentenceLike=c.opts.filter(x=>/\.\s*$/.test(x.text)||wc(x.text)>=12).length;
+     const issues=[];
+     if(mx>=8 && mx/mn>=3) issues.push('option lengths range from '+mn+' to '+mx+' words');
+     if(numeric>0 && numeric<c.opts.length) issues.push('some options are numeric or dose values and others are not');
+     if(sentenceLike>0 && sentenceLike<c.opts.length && mx>=10) issues.push('some options are full sentences and others are short terms');
+     if(!issues.length) return [];
+     return [{severity:'minor', found:'The options may not be of the same category or form: '+issues.join('; ')+'.', evidence:c.opts.map(x=>x.label+'. ('+wc(x.text)+' words) '+clip(x.text,60)), why:'Section 5.0(e) requires all responses to be of one category, for example all diagnoses or all instruments. Mixed categories let candidates exclude options without knowing the content. This is an automated heuristic, so confirm the category yourself.', fix:'Rewrite every option as the same kind of answer in the same grammatical form and at similar length. If the options are drugs, give all drugs; if they are actions, make all of them actions.'}]; } },
+ { id:'O12', title:'Correct answer is not conspicuously the longest', ref:'Section 1.0 (challenge for those who do not know)', basis:'practice', principle:'Fairness', applies:c=>!!c.correct&&c.opts.length>=3,
+   run(c){ const others=c.opts.filter(x=>x!==c.correct); const mean=others.reduce((s,x)=>s+wc(x.text),0)/others.length; const cl=wc(c.correct.text);
+     const longest=others.every(x=>wc(x.text)<cl); if(!longest||mean===0||cl<6) return [];
+     const r=cl/mean; if(r<1.25) return [];
+     return [{severity:r>=1.5?'major':'minor', found:'The keyed option is the longest ('+cl+' words against a mean of '+mean.toFixed(1)+' for the distractors).', evidence:[c.correct.label+'. '+clip(c.correct.text,100)], why:'Writers tend to qualify the right answer more carefully, so test-wise candidates choose the longest option. This lets weaker candidates succeed without knowledge and breaks the principle that the item challenges only those who do not know the subject.', fix:'Shorten the keyed option, or lengthen the distractors with equally specific, plausible detail so all options are of similar length.'}]; } },
+ { id:'O13', title:'No grammatical cue between lead-in and options', ref:'Section 1.0 (language clear); Clarity', basis:'practice', principle:'Fairness', applies:c=>!!c.leadIn,
+   run(c){ if(/\b(a|an)\s*[:_\u2026.]*\s*$/i.test(c.leadIn)) return [{severity:'major', found:'The lead-in ends in \u201Ca\u201D or \u201Can\u201D, which fixes the first sound of the answer.', evidence:[q(c.leadIn)], why:'An article at the end of an incomplete sentence reveals which options can fit grammatically, so some distractors are eliminated for free.', fix:'Use \u201Ca/an\u201D inside each option, or reword the lead-in so no article ends it.'}]; return []; } },
+ { id:'O14', title:'No repeated word that points to the correct answer', ref:'Section 1.0 (no clues)', basis:'practice', principle:'Fairness', heuristic:true, applies:c=>!!c.correct&&c.opts.length>=3,
+   run(c){ const sw=new Set(contentWords(c.stem+' '+c.leadIn,6)); const hit=contentWords(c.correct.text,6).filter(w=>sw.has(w)); if(!hit.length) return [];
+     const others=c.opts.filter(x=>x!==c.correct); const otherHit=others.some(x=>contentWords(x.text,6).some(w=>sw.has(w))); if(otherHit) return [];
+     return [{severity:'minor', found:'Only the keyed option repeats distinctive stem word'+(hit.length>1?'s':'')+': '+hit.join(', ')+'.', evidence:[c.correct.label+'. '+clip(c.correct.text,100)], why:'Word repetition between stem and key (a \u201Cclang\u201D cue) lets candidates match words instead of recalling content.', fix:'Remove the repeated wording from the key, or use the same term in at least one distractor.'}]; } },
+ { id:'O15', title:'No vague frequency or hedging words in options', ref:'Section 5.0(a) Clarity: no ambiguity', basis:'guideline', principle:'Clarity',
+   run(c){ const txt=c.opts.map(x=>x.text).join(' '); const maj=[...new Set((txt.match(VAGUE_MAJ)||[]).map(s=>s.toLowerCase()))]; const min=[...new Set((txt.match(VAGUE_MIN)||[]).map(s=>s.toLowerCase()))]; const o=[];
+     const ev=re=>c.opts.filter(x=>new RegExp(re.source,'i').test(x.text)).map(x=>x.label+'. '+clip(x.text,90));
+     if(maj.length) o.push({severity:'major', found:'Vague frequency term'+(maj.length>1?'s':'')+' in options: '+maj.join(', ')+'.', evidence:ev(VAGUE_MAJ), why:'Words like usually, often and sometimes mean different things to different examiners and candidates, so two options can both be defensible. Section 5.0(a) requires no ambiguity.', fix:'Replace with a measurable or categorical statement (a percentage band, a named condition, a time frame), or remove the qualifier.'});
+     if(min.length) o.push({severity:'minor', found:'Hedging word'+(min.length>1?'s':'')+' in options: '+min.join(', ')+'.', evidence:ev(VAGUE_MIN), why:'Hedged options (may, might, could) are almost always true, which weakens the best-answer logic.', fix:'State the fact directly, or make the hedge the point of the item.'});
+     return o; } },
+ { id:'O16', title:'Stem is concise; sentences are short enough to read quickly', ref:'Section 1.0 (language clear and easily understood)', basis:'guideline', principle:'Clarity', applies:c=>!!c.stem,
+   run(c){ const o=[]; const n=wc(c.stem); const long=sentences(c.stem).filter(s=>wc(s)>40);
+     if(long.length) o.push({severity:'minor', found:long.length+' sentence'+(long.length>1?'s exceed':' exceeds')+' 40 words.', evidence:[clip(long[0],140)], why:'Long sentences slow candidates and add reading ability to what the item measures.', fix:'Split into sentences of 20 words or fewer. Put the findings in a logical order (history, examination, investigation).'});
+     if(n>200) o.push({severity:'minor', found:'The stem is '+n+' words long.', evidence:[], why:'A stem this long usually contains irrelevant detail that candidates must filter, which affects timing in a 50-question, 90-minute paper.', fix:'Cut every detail that does not change the answer.'});
+     return o; } },
+ { id:'O17', title:'Any image or figure referred to is declared (high resolution)', ref:'Section 5.0(b); SAQ (o)', basis:'guideline', principle:'Authenticity',
+   run(c){ const t=c.stem+' '+c.leadIn; if(IMAGE_REF.test(t)&&!c.hasImage){ const m=t.match(IMAGE_REF); return [{severity:'major', found:'The question refers to an image (\u201C'+m[0]+'\u201D) but no image is declared.', evidence:[clip(t,120)], why:'A reference to a missing figure makes the item unanswerable, and any image supplied must be of high resolution to be fair.', fix:'Attach a high resolution image and tick the image box, or remove the reference if the information is already in words.'}]; } return []; } },
+ { id:'O18', title:'Lead-in demand fits the competency level', ref:'Section 1.0; Appendix B (Bloom levels)', basis:'guideline', principle:'Validity', heuristic:true, applies:c=>!!c.expected&&!!c.leadIn,
+   run(c){ const l=c.leadIn.toLowerCase(); let inf=null;
+     if(/most likely (diagnosis|cause|explanation)|differentiat|distinguish|justif|most (consistent|characteristic) with|best (differentiates|distinguishes)|which (finding|feature|investigation)[^?]*\b(best|most)\b/.test(l)) inf=4;
+     else if(/most appropriate|next step|should (be|the)|best (management|treatment|option|approach|material|instrument|technique)|is indicated|recommended|contraindicated|first[- ]line|initial (management|step)|calculate/.test(l)) inf=3;
+     else if(/best (explains|describes)|mechanism|responsible for|explains|primarily due|interpret|reason for/.test(l)) inf=2;
+     else if(/(is|are) (called|known as|defined as)|what is the (name|term)|which (of the following )?(structure|nerve|muscle|artery|vein|bone)\b|name of/.test(l)) inf=1;
+     if(inf===null) return []; if(inf>=c.expected) return inf-c.expected>=2?[{severity:'minor', found:'The lead-in suggests about C'+inf+' demand but the competency is '+c.comp.level+'.', evidence:[q(c.leadIn)], why:'An item well above the competency level may be unfair to new graduates and distorts blueprint coverage.', fix:'Simplify the task or choose a competency listed at a higher level.'}]:[];
+     const gap=c.expected-inf; return [{severity:gap>=2?'major':'minor', found:'The lead-in reads as roughly C'+inf+' (recall or lower-order) but competency '+c.comp.id+' is '+c.comp.level+'.', evidence:[q(c.leadIn)], why:'Section 1.0 requires the item to sit at the level of outcome set by the competency document. An item that asks for less than the competency verb ('+c.comp.text.split(' ')[0]+') under-samples the outcome. This is an indicative check based on lead-in wording.', fix:'Rewrite the lead-in so the candidate must '+c.comp.text.split(' ')[0].toLowerCase()+' using the case facts, for example by asking for the most likely diagnosis, the best justification, or the key distinguishing feature, not a stand-alone fact.'}]; } }
+];
+
+/* ---------- SAQ rules ---------- */
+function saqCtx(item) {
+  const parts = (item.parts || []).map((p, i) => ({ idx: i, letter: String.fromCharCode(97 + i), question: (p.question || '').trim(), marks: p.marks === '' || p.marks == null ? null : Number(p.marks), answer: (p.answer || '').trim() }));
+  const comp = compById(item.competencyId);
+  const vignette = (item.vignette || '').trim();
+  const cues = [...new Set((vignette.match(CLINICAL_CUES) || []).map(s => s.toLowerCase()))];
+  const total = parts.reduce((s, p) => s + (p.marks || 0), 0);
+  const expected = comp && comp.level && /^C/.test(comp.level) ? LEVEL_NUM[comp.level] : null;
+  return { item, parts, comp, vignette, cues, total, expected, hasImage: !!item.hasImage, hiRes: !!item.hiRes };
+}
+const firstVerb = qn => { const w = words(qn).slice(0, 6); for (const x of w) if (VERB_MAX[x]) return x; return null; };
+const INTERROG = /^\s*(what|which|why|how|who|when|where|is|are|does|do|can)\b/i;
+const answerCore = a => a.split(/(?<=[.!?])\s+|\n/).filter(x => !/^\s*(accept|allow|any \d|any (one|two|three|four|five)|do not accept)\b/i.test(x)).join(' ');
+function countAnswerItems(a, marks) {
+  if (!a) return 0;
+  let segs = a.split(/\n|;|(?:^|\s)\(?\d+[\.\)]\s+|(?:^|\s)\(?[ivx]+[\.\)]\s+|\u2022/).map(s => s.trim()).filter(s => s && !/^(accept|any|allow|do not accept)\b/i.test(s));
+  if (segs.length === 1 && marks > 1 && /,/.test(segs[0])) segs = segs[0].split(/,\s*(?:and\s+)?/).map(s => s.trim()).filter(Boolean);
+  return segs.length;
+}
+const SAQ_RULES = [
+ { id:'S01', title:'Competency, level and author recorded', ref:'Appendix D; section 5.0(k)', basis:'guideline', principle:'Validity',
+   run(c){ const it=c.item, o=[];
+     if(!it.competencyId) o.push({severity:'major', found:'No blueprint competency has been selected.', evidence:[], why:'Section 5.0(k) requires the content to measure knowledge appropriate to the desired competency outcome, and Appendix D makes the competency a mandatory field.', fix:'Select the competency that the whole question is written to test.'});
+     else if(c.comp&&c.comp.practical) o.push({severity:'minor', found:'Competency '+c.comp.id+' is practical or affective and mainly examined in the OSCE.', evidence:[clip(c.comp.text)], why:'The Part I SAQ blueprint (7.2) uses PLOs 1, 2, 7 and 9. Practical competencies are better assessed in Parts II and III.', fix:'Confirm the competency is permitted in Part I or choose the underlying cognitive competency.'});
+     if(!it.level) o.push({severity:'major', found:'No Bloom\u2019s taxonomy level has been declared.', evidence:[], why:'Appendix D requires the level, and section 1.0 requires the item to be at the level defined by the competency document.', fix:'Enter the C-level for the competency from the blueprint.'});
+     if(!(it.author||'').trim()) o.push({severity:'minor', found:'Author is blank.', evidence:[], why:'Appendix D records the author for vetting.', fix:'Add the author\u2019s name or code.'});
+     return o; } },
+ { id:'S02', title:'Declared level matches the competency level', ref:'Section 1.0; Appendix D', basis:'guideline', principle:'Validity', applies:c=>!!c.expected&&!!c.item.level,
+   run(c){ if(c.item.level!==c.comp.level) return [{severity:'major', found:'You declared '+c.item.level+' but competency '+c.comp.id+' is listed at '+c.comp.level+'.', evidence:[clip(c.comp.text)], why:'The question must be designed at the expected level of outcome in the competency document.', fix:'Align the declared level and the command verbs with '+c.comp.level+'.'}]; return []; } },
+ { id:'S03', title:'Vignette is a realistic clinical scenario (or a labelled photo or diagram)', ref:'Section 5.0, SAQ (e) and (m)', basis:'guideline', principle:'Authenticity',
+   run(c){ const n=wc(c.vignette); if(c.hasImage&&n>=8) return [];
+     if(n<30||c.cues.length<2) return [{severity:'major', found:(n===0?'There is no vignette.':'The vignette has '+n+' words and '+c.cues.length+' distinct clinical cue'+(c.cues.length===1?'':'s')+'.'), evidence:c.cues.length?['Cues found: '+c.cues.join(', ')]:[], why:'Sections 5.0(e) and (m) require each SAQ to start with a realistic scenario that sets the context for the parts that follow. A thin vignette gives the parts nothing to be anchored to and weakens authenticity.', fix:'Write a vignette of 40 to 100 words with the patient\u2019s age and sex, complaint, relevant history, key findings and any investigation, using realistic Malaysian practice context.'}]; return []; } },
+ { id:'S04', title:'Three to five related parts', ref:'Section 5.0, SAQ (f); Appendix D', basis:'guideline', principle:'Validity',
+   run(c){ const n=c.parts.length;
+     if(n>=3&&n<=5) return [];
+     if(n===2&&c.hasImage) return [{severity:'minor', found:'Two parts supplied for an image-based item.', evidence:[], why:'Appendix D shows a two-part photo/diagram layout, but the text of 5.0(f) asks for three to five parts. The two statements are not fully consistent.', fix:'If possible add a third related part, otherwise confirm the two-part layout with the committee.'}];
+     return [{severity:'major', found:n+' part'+(n===1?'':'s')+' supplied; the guideline asks for 3 to 5.', evidence:[], why:'Section 5.0(f) specifies a series of three to five related questions on one vignette. Fewer parts sample too little; more parts exceed the intended structure and time (10 SAQs in 100 minutes).', fix:n<3?'Add related parts that probe different aspects of the same case, such as diagnosis, investigation, management and prevention.':'Combine or drop parts so that no more than five remain.'}]; } },
+ { id:'S05', title:'Marks given for every part and the total is exactly 10', ref:'Section 5.0, SAQ (i) and (n)', basis:'guideline', principle:'Reliability',
+   run(c){ const o=[]; const miss=c.parts.filter(p=>!p.marks||p.marks<=0);
+     if(miss.length) o.push({severity:'major', found:'Marks are missing or zero for part'+(miss.length>1?'s':'')+' ('+miss.map(p=>p.letter).join(', ')+').', evidence:[], why:'Section 5.0(i) requires marks to be allocated for each part.', fix:'Allocate marks according to the number of responses required and their importance.'});
+     if(c.parts.length&&c.total!==10) o.push({severity:'critical', found:'The parts add up to '+c.total+' marks, not 10.', evidence:[c.parts.map(p=>p.letter+': '+(p.marks??'?')).join('  ')], why:'Section 5.0(n) states that all parts add up to 10 marks. The Part I blueprint weights ten SAQs equally, so any other total distorts the paper weighting.', fix:(c.total<10?'Add '+(10-c.total)+' mark'+((10-c.total)>1?'s':'')+' by adding a creditable response or part':'Remove '+(c.total-10)+' mark'+((c.total-10)>1?'s':'')+' by reducing the number of responses requested')+', and keep the answer scheme in step.'});
+     return o; } },
+ { id:'S06', title:'Answer scheme given for every part', ref:'Section 5.0, SAQ (h); Appendix D', basis:'guideline', principle:'Reliability', applies:c=>c.parts.length>0,
+   run(c){ const miss=c.parts.filter(p=>!p.answer); if(!miss.length) return [];
+     return [{severity:'critical', found:'No answer scheme for part'+(miss.length>1?'s':'')+' '+miss.map(p=>p.letter).join(', ')+'.', evidence:[], why:'Section 5.0(h) requires a comprehensive answer scheme, and Appendix D prints the answer under every part. Without it markers cannot score consistently, which destroys reliability.', fix:'Write the model answer for each part as separate creditable points, one mark each where possible.'}]; } },
+ { id:'S07', title:'Marks are proportionate to the responses expected and the scheme', ref:'Section 5.0, SAQ (i)', basis:'guideline', principle:'Reliability', applies:c=>c.parts.length>0,
+   run(c){ const o=[];
+     c.parts.forEach(p=>{ if(!p.marks) return; const m=p.question.match(/\b(list|state|name|give|identify|outline|mention|suggest|describe|explain)\s+(?:any\s+)?(one|two|three|four|five|six|seven|eight|\d)\b/i);
+       const N=m?(NUMW[m[2].toLowerCase()]||Number(m[2])):null;
+       if(N&&(p.marks<N||p.marks>2*N)) o.push({severity:'major', found:'Part ('+p.letter+') asks for '+N+' response'+(N>1?'s':'')+' but carries '+p.marks+' mark'+(p.marks>1?'s':'')+'.', evidence:[q(p.question)], why:'Section 5.0(i) says marks follow the number of responses expected and their importance. If a candidate gives every response requested the marks should be earnable, and nothing should be earned without being asked for.', fix:'Set the marks between '+N+' (one per response) and '+2*N+' (if each response needs a reason), or change the number requested.'});
+       if(p.answer){ const A=countAnswerItems(p.answer,p.marks); const anyNote=/\b(any|accept|allow|alternative)\b/i.test(p.answer);
+         if(A<p.marks) o.push({severity:'major', found:'Part ('+p.letter+') is worth '+p.marks+' marks but the scheme lists only '+A+' creditable point'+(A===1?'':'s')+'.', evidence:[clip(p.answer,120)], why:'Each mark should map to a clear, creditable point in the scheme (section 5.0(h) and (i)); otherwise markers invent their own allocation.', fix:'Split the model answer into '+p.marks+' discrete points, or change the marks to match.'});
+         else if(A>p.marks&&!anyNote&&!(p.marks===1)) o.push({severity:'minor', found:'Part ('+p.letter+') lists '+A+' points for '+p.marks+' marks without saying how many to credit.', evidence:[clip(p.answer,120)], why:'If more points are listed than marks, markers need an instruction such as \u201Cany '+p.marks+'\u201D to stay consistent.', fix:'Add \u201CAny '+p.marks+' of the following\u201D or reduce the list.'}); }
+     });
+     return o; } },
+ { id:'S08', title:'Every part has an explicit command word and clear instructions', ref:'Section 5.0, SAQ (l)', basis:'guideline', principle:'Clarity', applies:c=>c.parts.length>0,
+   run(c){ const bad=c.parts.filter(p=>p.question&&!firstVerb(p.question)&&!INTERROG.test(p.question)); const empty=c.parts.filter(p=>!p.question); const o=[];
+     if(empty.length) o.push({severity:'critical', found:'Part'+(empty.length>1?'s':'')+' '+empty.map(p=>p.letter).join(', ')+' ha'+(empty.length>1?'ve':'s')+' no question text.', evidence:[], why:'A part without a question cannot be answered.', fix:'Write the question or remove the part.'});
+     if(bad.length) o.push({severity:'major', found:'No clear command word or interrogative in part'+(bad.length>1?'s':'')+' '+bad.map(p=>p.letter).join(', ')+'.', evidence:bad.map(p=>'('+p.letter+') '+clip(p.question,100)), why:'Section 5.0(l) requires instructions that specify the knowledge wanted and how specific the answer must be. Without a command word candidates guess the depth required.', fix:'Begin each part with one command word (state, list, identify, explain, justify) and say how many responses are required.'});
+     return o; } },
+ { id:'S09', title:'No open-ended tasks with many ways to answer', ref:'Section 5.0, SAQ (c) and (j)', basis:'guideline', principle:'Reliability', applies:c=>c.parts.length>0,
+   run(c){ const o=[]; const open=c.parts.filter(p=>OPEN_VERBS.test(p.question)); if(open.length) o.push({severity:'major', found:'Open-ended wording in part'+(open.length>1?'s':'')+' '+open.map(p=>p.letter).join(', ')+'.', evidence:open.map(p=>'('+p.letter+') '+clip(p.question,100)), why:'Section 5.0(c) and (j) call for questions answerable in short phrases and warn against questions with many ways to express the answer. \u201CDiscuss\u201D and similar words invite essays that cannot be marked against a fixed scheme.', fix:'Replace with a bounded task, for example \u201CState three clinical features that support your diagnosis\u201D.'});
+     const thin=c.parts.filter(p=>p.marks===1&&/^\s*(explain|justify|discuss|compare|differentiate)\b/i.test(p.question)); if(thin.length) o.push({severity:'minor', found:'One mark for a reasoning task in part'+(thin.length>1?'s':'')+' '+thin.map(p=>p.letter).join(', ')+'.', evidence:thin.map(p=>'('+p.letter+') '+clip(p.question,100)), why:'Explaining or justifying needs a claim and a reason, so one mark rarely fits and invites partial answers that are hard to mark.', fix:'Award two marks (claim and reason) or ask for a single fact instead.'});
+     return o; } },
+ { id:'S10', title:'Parts give no clues or prompts to each other', ref:'Section 5.0, SAQ (a)', basis:'guideline', principle:'Fairness', applies:c=>c.parts.length>0,
+   run(c){ const o=[]; const hint=c.parts.filter(p=>/\b(e\.g\.|for example|such as|hint|including|i\.e\.|think about|consider)\b/i.test(p.question));
+     if(hint.length) o.push({severity:'major', found:'Prompt words in part'+(hint.length>1?'s':'')+' '+hint.map(p=>p.letter).join(', ')+'.', evidence:hint.map(p=>'('+p.letter+') '+clip(p.question,100)), why:'Section 5.0(a) says the SAQ must assess understanding without offering prompts or clues. Examples inside the question supply part of the answer.', fix:'Delete the example or hint. If the candidate needs context, put it in the vignette.'});
+     const vset=new Set(contentWords(c.vignette,6)); const leaks=[];
+     c.parts.forEach(a=>{ const aw=contentWords(a.answer,6).filter(w=>!vset.has(w)); c.parts.forEach(b=>{ if(a===b||!b.question) return; const qset=new Set(contentWords(b.question,6)); const hit=aw.filter(w=>qset.has(w)); if(hit.length) leaks.push({a:a.letter,b:b.letter,hit}); }); });
+     if(leaks.length){ const seen=new Set(); const lines=leaks.filter(l=>{const k=l.a+l.b; if(seen.has(k)) return false; seen.add(k); return true;}).slice(0,4).map(l=>'Answer to ('+l.a+') uses \u201C'+l.hit.join(', ')+'\u201D which appears in the question of ('+l.b+')');
+       o.push({severity:'major', found:'Possible answer leakage between parts.', evidence:lines, why:'When one question contains words that belong to another part\u2019s answer, a candidate can pick up the answer from the question paper (section 5.0(a)). This is an automated word match, so check that the overlap is a genuine give-away.', fix:'Reword the later question so it does not name the earlier answer, or reorder the parts so the revealing question comes first.'}); }
+     return o; } },
+ { id:'S11', title:'Every part follows logically from the vignette', ref:'Section 5.0, SAQ (g)', basis:'guideline', principle:'Validity', heuristic:true, applies:c=>c.parts.length>0&&!!c.vignette,
+   run(c){ const vset=new Set(contentWords(c.vignette,5)); const det=c.parts.filter(p=>p.question&&!(contentWords(p.question,5).some(w=>vset.has(w))||/\b(this|the|his|her|their)\s+(patient|case|child|lesion|tooth|teeth|radiograph|image|photograph|scenario|man|woman|boy|girl|condition|diagnosis|treatment)\b|\b(he|she|him|her)\b/i.test(p.question)));
+     if(!det.length) return [];
+     return [{severity:'major', found:'Part'+(det.length>1?'s':'')+' '+det.map(p=>p.letter).join(', ')+' ha'+(det.length>1?'ve':'s')+' no visible link to the vignette.', evidence:det.map(p=>'('+p.letter+') '+clip(p.question,100)), why:'Section 5.0(g) requires all parts to relate logically to the initial vignette. A detached part is a stand-alone recall question and weakens the cohesion and authenticity of the item.', fix:'Anchor the question in the case with \u201Cthis patient\u201D, a finding from the vignette, or the diagnosis the candidate has reached.'}]; } },
+ { id:'S12', title:'Answer scheme is clear-cut (no open endings)', ref:'Section 5.0, SAQ (d)', basis:'guideline', principle:'Reliability', applies:c=>c.parts.length>0,
+   run(c){ const bad=c.parts.filter(p=>/\b(etc\.?|and so on|and others|any other|among others|such as)\b/i.test(p.answer)||/\.\.\.|\u2026/.test(p.answer)); if(!bad.length) return [];
+     return [{severity:'major', found:'Open-ended wording in the scheme for part'+(bad.length>1?'s':'')+' '+bad.map(p=>p.letter).join(', ')+'.', evidence:bad.map(p=>'('+p.letter+') '+clip(p.answer,110)), why:'Section 5.0(d) requires that identifying correct and incorrect answers is clear-cut. Terms such as \u201Cetc\u201D let each marker decide what else counts.', fix:'List every acceptable answer explicitly, and add \u201CAccept\u201D and \u201CDo not accept\u201D lines for borderline wording.'}]; } },
+ { id:'S13', title:'Acceptable alternative responses are listed', ref:'Section 5.0, SAQ (h)', basis:'guideline', principle:'Reliability', applies:c=>c.parts.length>0&&c.parts.every(p=>p.answer),
+   run(c){ if(c.parts.some(p=>/\b(accept|any|allow|alternative|or equivalent|acceptable)\b|\//i.test(p.answer))) return [];
+     return [{severity:'major', found:'No part of the scheme names an alternative or equivalent response.', evidence:[], why:'Section 5.0(h) asks for a comprehensive scheme including all acceptable alternative responses. Without alternatives, correct answers in different words may be marked wrong, which is unfair and unreliable.', fix:'Add synonyms and acceptable variants (for example generic and brand names, or Malay and English terms) and use \u201CAny N of\u201D when more points exist than marks.'}]; } },
+ { id:'S14', title:'Expected answers are short phrases or simple sentences', ref:'Section 5.0, SAQ (c) and (j)', basis:'guideline', principle:'Fairness', applies:c=>c.parts.length>0,
+   run(c){ const o=[]; c.parts.forEach(p=>{ if(!p.answer||!p.marks) return; const r=wc(answerCore(p.answer))/p.marks; if(r>20) o.push({severity:'major', found:'Part ('+p.letter+') expects about '+Math.round(r)+' words per mark.', evidence:[clip(p.answer,120)], why:'Answers should fit short phrases or simple sentences. Long model answers mean long candidate answers, more ways to phrase them and slower marking.', fix:'Cut the model answer to key terms and shorten the task.'}); else if(r>12) o.push({severity:'minor', found:'Part ('+p.letter+') expects about '+Math.round(r)+' words per mark.', evidence:[clip(p.answer,120)], why:'This is above the short-phrase length expected for an SAQ.', fix:'Trim the scheme to the essential words.'}); }); return o; } },
+ { id:'S15', title:'Image referred to is declared and high resolution', ref:'Section 5.0, SAQ (o)', basis:'guideline', principle:'Authenticity',
+   run(c){ const t=c.vignette+' '+c.parts.map(p=>p.question).join(' '); const refd=IMAGE_REF.test(t); const o=[];
+     if(refd&&!c.hasImage) o.push({severity:'major', found:'The text refers to an image (\u201C'+t.match(IMAGE_REF)[0]+'\u201D) but no image is declared.', evidence:[], why:'Section 5.0(o) requires high resolution images when used; a missing figure makes the question unanswerable.', fix:'Attach a high resolution image and tick the image box, or remove the reference.'});
+     if(c.hasImage&&!c.hiRes) o.push({severity:'major', found:'An image is declared but not confirmed as high resolution.', evidence:[], why:'Section 5.0(o) requires high resolution photographs and images.', fix:'Confirm resolution (clear at full screen, no compression artefacts) and tick the confirmation.'});
+     return o; } },
+ { id:'S16', title:'Command words reach the declared level', ref:'Section 1.0; Appendix B', basis:'guideline', principle:'Validity', heuristic:true, applies:c=>!!c.item.level&&c.parts.length>0,
+   run(c){ const L=LEVEL_NUM[c.item.level]; if(!L) return []; const best=Math.max(0,...c.parts.map(p=>VERB_MAX[firstVerb(p.question)]||0)); const allow=c.cues.length>=2?1:0;
+     if(best+allow>=L||best===0) return [];
+     return [{severity:'major', found:'The highest command word reaches about C'+best+' (plus one level for case context) but the declared level is '+c.item.level+'.', evidence:c.parts.map(p=>'('+p.letter+') '+(firstVerb(p.question)||'no verb')), why:'Section 1.0 requires the question to be designed at the level of the competency. Parts that only ask candidates to list, state or name cannot demonstrate analysis or justification. This is indicative: it uses a general Bloom verb list, not the MDC Appendix B list.', fix:'Add or upgrade at least one part to a verb at the target level (for example distinguish, justify or recommend) tied to the case facts.'}]; } },
+ { id:'S17', title:'No vague hedging words in the questions', ref:'Section 5.0(a) Clarity', basis:'guideline', principle:'Clarity', applies:c=>c.parts.length>0,
+   run(c){ const t=c.parts.map(p=>p.question).join(' '); const m=[...new Set((t.match(VAGUE_MAJ)||[]).map(s=>s.toLowerCase()))]; if(!m.length) return [];
+     return [{severity:'minor', found:'Vague term'+(m.length>1?'s':'')+' in the questions: '+m.join(', ')+'.', evidence:c.parts.filter(p=>new RegExp(VAGUE_MAJ.source,'i').test(p.question)).map(p=>'('+p.letter+') '+clip(p.question,100)), why:'Words such as usually or commonly leave the scope of the answer undefined, which makes it harder to mark cleanly.', fix:'Say exactly what is wanted (for example \u201Cstate the two most common causes\u201D).'}]; } },
+ { id:'S18', title:'Parts do not duplicate each other', ref:'Section 5.0(g)', basis:'practice', principle:'Validity', heuristic:true, applies:c=>c.parts.length>1,
+   run(c){ const o=[]; for(let i=0;i<c.parts.length;i++) for(let j=i+1;j<c.parts.length;j++) if(wc(c.parts[i].question)>=4&&jaccard(c.parts[i].question,c.parts[j].question)>=0.7) o.push({severity:'minor', found:'Parts ('+c.parts[i].letter+') and ('+c.parts[j].letter+') are nearly identical.', evidence:['('+c.parts[i].letter+') '+clip(c.parts[i].question,80),'('+c.parts[j].letter+') '+clip(c.parts[j].question,80)], why:'Repeated questions double-count the same knowledge and reduce the sampling of the competency.', fix:'Merge them or make the second part test a different step.'}); return o; } }
+];
+
+/* ---------- Judgement checks the software cannot make ---------- */
+const JUDGE_OBA = [
+ { id:'J1', text:'The item tests a problem met in routine clinical practice, not trivia or an obscure condition.', ref:'Section 5.0(g)', principle:'Authenticity' },
+ { id:'J2', text:'All options are plausible, belong to one category (for example all diagnoses) and are written in the same form.', ref:'Section 5.0(e)', principle:'Fairness' },
+ { id:'J3', text:'A knowledgeable candidate could answer after reading only the stem and lead-in (cover-the-options test).', ref:'Section 1.0; 5.0(c)', principle:'Clarity' },
+ { id:'J4', text:'Exactly one option is the best answer according to current accepted evidence or guidelines, and each distractor is clearly inferior.', ref:'Section 5.0(c); Validity', principle:'Validity' },
+ { id:'J5', text:'The content is current, relevant to Malaysian practice and set at the level expected of a new graduate.', ref:'Section 1.0', principle:'Fairness' },
+ { id:'J6', text:'The stem contains no irrelevant or misleading detail, and no detail gives away the answer.', ref:'Section 5.0(a)', principle:'Reliability' }
+];
+const JUDGE_SAQ = [
+ { id:'J1', text:'The scenario is authentic and the clinical facts are internally consistent.', ref:'Section 5.0(m)', principle:'Authenticity' },
+ { id:'J2', text:'Each part is answerable from the vignette and the expected knowledge, and a candidate who misses one part can still attempt the others.', ref:'Section 5.0(g)', principle:'Fairness' },
+ { id:'J3', text:'The model answers are correct, current and complete, including every reasonable alternative.', ref:'Section 5.0(h)', principle:'Reliability' },
+ { id:'J4', text:'Marks reflect the importance of each response, and two independent markers would give the same score.', ref:'Section 5.0(i)', principle:'Reliability' },
+ { id:'J5', text:'The task is neither too complex nor open to many ways of expressing the answer.', ref:'Section 5.0(j)', principle:'Clarity' },
+ { id:'J6', text:'The content measures knowledge appropriate to the competency and is at new-graduate level.', ref:'Section 5.0(k)', principle:'Validity' }
+];
+
+/* ---------- OSCE (Part III) ---------- */
+const OSCE_PLO = { 3: 'PLO 3 Practical skills', 4: 'PLO 4 Interpersonal and communication skills', 6: 'PLO 6 Leadership, autonomy and responsibility', 9: 'PLO 9 Ethics and professionalism' };
+const OSCE_COMPS = [
+  [26,3,['P4'],'Demonstrate the preventive methods of common orofacial diseases and conditions based on scientific evidence'],
+  [27,3,['P5'],'Display oral health promotion skills'],
+  [28,3,['P6'],'Adapt appropriate methods of infection control in clinical practice'],
+  [29,3,['P5'],'Display the ability to obtain and record relevant medical, dental and social history'],
+  [30,3,['P5'],'Perform clinical examinations, intraoral radiographic and other necessary investigations'],
+  [31,3,['P5'],'Integrate findings of a comprehensive examination to make a diagnosis'],
+  [32,3,['P5'],'Formulate an appropriate treatment plan based on clinical examinations and investigations'],
+  [35,3,['P5'],'Construct simple removable prostheses for replacement of missing dentition'],
+  [36,3,['P5'],'Perform non-surgical management of periodontal conditions'],
+  [37,3,['P4'],'Demonstrate Basic Life Support in the management of medical emergencies in dental practice'],
+  [39,3,['P5'],'Perform administration of local and topical anaesthesia and management of their potential complications'],
+  [40,3,['P5'],'Perform simple oral surgical procedures including exodontia'],
+  [41,3,['P4'],'Demonstrate simple orthodontic treatment using removable appliances'],
+  [42,3,['P5'],'Display the ability to prescribe and advise on the use of common pharmaceutical agents related to dentistry'],
+  [43,4,['P5','A5'],'Display professional doctor-patient relationship to facilitate effective delivery of oral health care'],
+  [44,4,['A4'],'Identify patients\u2019 expectations, desires, needs and attitude with regards to oral health care'],
+  [45,4,['P5','A5'],'Perform effective communication with the dental team, other health care personnel and the community'],
+  [46,4,['P4'],'Perform an appropriate referral of a patient based on professional judgment'],
+  [49,6,['P5','A3'],'Demonstrate skills in implementing preventive measures to individuals and the community according to the risk assessment status'],
+  [50,6,['P5','A2'],'Perform patient care based on their intellectual and socio-emotional characteristics'],
+  [51,6,['P4','A3'],'Demonstrate ability to engage patient and/or their parents, guardians or care givers in their oral health care delivery'],
+  [61,9,['P4','A3'],'Demonstrate the ability to obtain informed consent and respect confidentiality of patient record'],
+  [62,9,['P4','A3'],'Demonstrate ethical values and professional behaviour towards patients, the dental team and other health care personnel'],
+  [63,9,['A3'],'Recognise the limitations of their clinical skills and refer accordingly']
+].map(([id, plo, codes, text]) => ({ id, plo, codes, level: codes.join(', '), text }));
+const oscById = id => OSCE_COMPS.find(c => c.id === Number(id)) || null;
+const OSCE_DOMAINS = [['d1', 'Professionalism and patient safety'], ['d2', 'Communication skills'], ['d3', 'Diagnostic skills'], ['d4', 'Clinical management']];
+const itemLines = t => (t || '').split('\n').map(s => s.replace(/^\s*(?:[-\u2022*]|\(?\d+[\.\)]|\(?[ivx]+[\.\)]|\(?[a-h][\.\)])\s+/i, '').trim()).filter(Boolean);
+const levelCodes = t => [...new Set(((t || '').toUpperCase().match(/[PA][1-7]/g)) || [])];
+const SHOW_VERBS = /\b(perform|demonstrate|take|obtain|record|examine|select|assemble|place|administer|explain|counsel|advise|write|design|construct|interpret|diagnose|prescribe|refer|inform|prepare|suture|extract|manage|assess|carry out|conduct|apply|provide|show|measure|insert|adjust|inject|polish|scale|discuss with)\b/gi;
+const RECALL_VERBS = /\b(list|state|name|define|describe|outline|recall|mention|enumerate)\b/i;
+
+function oscCtx(item) {
+  const comp = oscById(item.competencyId);
+  const dom = {}; OSCE_DOMAINS.forEach(([k]) => { dom[k] = itemLines(item[k]); });
+  const all = [].concat(dom.d1, dom.d2, dom.d3, dom.d4);
+  const task = (item.task || '').trim(), scenario = (item.scenario || '').trim();
+  const taskSegs = task.split('\n').map(l => l.replace(/^\s*(?:[-\u2022*]|\(?\d+[\.\)]|\(?[a-h][\.\)])\s+/i, '').trim()).filter(Boolean).flatMap(l => sentences(l));
+  const declared = levelCodes(item.levelPA);
+  return { item, comp, dom, all, task, scenario, taskSegs, declared, hasImage: !!item.hasImage, text: [scenario, task, item.equipment].join(' '), check: all.join(' \n ') };
+}
+const NONOBS = /\b(understands?|knows?|is aware|aware of|appreciates?|thinks?|believes?|realis(?:es?|e)|comprehends?|has (?:good )?knowledge)\b/i;
+const VAGUE_ITEM = /\b(appropriate(?:ly)?|adequate(?:ly)?|good|well|properly|correctly|effectively|satisfactor(?:y|ily))\b/i;
+const DISCRETION = /\b(if appropriate|as needed|at the examiner'?s discretion|where applicable|if necessary|etc\.?|and so on|any other)\b/i;
+const OSCE_RULES = [
+ { id:'E01', title:'Competency, level and author recorded', ref:'Appendix E (header fields); section 7.3', basis:'guideline', principle:'Validity',
+   run(c){ const o=[]; const it=c.item;
+     if(!it.competencyId) o.push({severity:'major', found:'No Part III competency has been selected.', evidence:[], why:'Appendix E requires the outcome or competency according to the assessment blueprint, and the Part III blueprint (7.3) lists examination activities by competency. An unmapped station cannot be placed on the circuit.', fix:'Select the competency that the station is written to test. If the station tests several, split the tasks or choose the dominant one.'});
+     if(!c.declared.length) o.push({severity:'major', found:it.levelPA&&it.levelPA.trim()?'The level \u201C'+it.levelPA+'\u201D is not a valid psychomotor or affective code (for example P5 or A3).':'No psychomotor or affective level has been declared.', evidence:[], why:'OSCE stations are written at psychomotor (P1 to P7) and affective (A1 to A5) levels of the Malaysian taxonomy, not C-levels. Appendix E requires the level.', fix:'Enter the level(s) shown for the competency in the blueprint, such as P5 or P4, A3.'});
+     if(!(it.author||'').trim()) o.push({severity:'minor', found:'Author is blank.', evidence:[], why:'Appendix E records the author for vetting.', fix:'Add the author\u2019s name or code.'});
+     return o; } },
+ { id:'E02', title:'Declared level matches the competency level', ref:'Section 1.0; Appendix E', basis:'guideline', principle:'Validity', applies:c=>!!c.comp&&c.declared.length>0,
+   run(c){ const a=[...c.declared].sort().join(','), b=[...c.comp.codes].sort().join(','); if(a===b) return [];
+     return [{severity:'major', found:'You declared '+c.declared.join(', ')+' but competency '+c.comp.id+' is listed at '+c.comp.level+'.', evidence:[clip(c.comp.text)], why:'The station must sit at the level of outcome in the competency document. A different level means the checklist would reward more or less independence than the blueprint expects.', fix:'Declare '+c.comp.level+' and make the task and checklist demand exactly that level of performance.'}]; } },
+ { id:'E03', title:'Candidate information gives patient name, age and a realistic scenario', ref:'Appendix E (Information for Candidate)', basis:'guideline', principle:'Authenticity',
+   run(c){ const o=[]; const it=c.item; const miss=[]; if(!(it.patientName||'').trim()) miss.push('patient name'); if(!(it.patientAge||'').trim()) miss.push('patient age');
+     if(miss.length) o.push({severity:'major', found:'Missing '+miss.join(' and ')+'.', evidence:[], why:'Appendix E makes the patient\u2019s name and age compulsory in the candidate information; gender, occupation and histories are optional where relevant. Candidates and simulated patients need these to start the encounter consistently.', fix:'Add the name and age. Add medical, dental or social history only where the task depends on it.'});
+     const n=wc(c.scenario); if(n<25) o.push({severity:'major', found:'The scenario is '+n+' word'+(n===1?'':'s')+' long.', evidence:c.scenario?[clip(c.scenario)]:[], why:'Section 5.0 and Appendix E require a scenario that sets the clinical context for the task. A bare instruction does not test performance in realistic practice (authenticity).', fix:'Give the reason for the visit, the relevant history and findings, and the setting, in about 40 to 100 words.'});
+     return o; } },
+ { id:'E04', title:'Task is stated, uses action verbs and is a manageable size', ref:'Appendix E (Task/s to be performed); section 6.0 (10 minutes per station)', basis:'guideline', principle:'Clarity',
+   run(c){ if(!c.task) return [{severity:'critical', found:'No task has been written for the candidate.', evidence:[], why:'Appendix E requires the task or tasks to be performed. Without them the candidate does not know what to do and the checklist cannot be tied to behaviour.', fix:'State each task in one sentence with an action verb, numbered if there is more than one.'}];
+     const o=[]; const verbs=(c.task.match(SHOW_VERBS)||[]).length+(RECALL_VERBS.test(c.task)?1:0);
+     if(!verbs) o.push({severity:'major', found:'No clear action verb in the task.', evidence:[clip(c.task,120)], why:'A task must say what the candidate has to do (take, perform, explain, select). Vague instructions produce different performances across candidates and weaken reliability.', fix:'Start each task with a verb, for example \u201CTake a focused history from this patient\u201D.'});
+     if(c.taskSegs.length>4) o.push({severity:'major', found:c.task.length?c.taskSegs.length+' separate tasks are listed.':'', evidence:c.taskSegs.map(s=>clip(s,80)), why:'Each station lasts 10 minutes including everything the candidate does (section 6.0). More than four tasks cannot be done and observed reliably in that time, and the checklist becomes too long to mark.', fix:'Keep to the one to three tasks that best test the competency. Move the rest to another station.'});
+     return o; } },
+ { id:'E05', title:'Candidate information can be read in the 1-minute reading time', ref:'Section 6.0 (1 minute to read before each station)', basis:'guideline', principle:'Fairness',
+   run(c){ const n=wc([c.scenario,c.task,c.item.patientName,c.item.patientAge].join(' ')); if(n<=160) return [];
+     return [{severity:n>200?'major':'minor', found:'The candidate sheet is about '+n+' words.', evidence:[], why:'Candidates have one minute between stations to read the question. Roughly 200 words is the most that can be read with understanding at exam pace, and less for candidates reading in a second language. Long sheets turn the station into a reading test (fairness).', fix:'Cut background that does not change what the candidate must do. Move detail to the simulated patient\u2019s script, which the candidate elicits by asking.'}]; } },
+ { id:'E06', title:'Equipment, materials and artefacts are listed', ref:'Appendix E (Provided at Station)', basis:'guideline', principle:'Reliability',
+   run(c){ if((c.item.equipment||'').trim()) return [];
+     return [{severity:'minor', found:'The \u201CProvided at Station\u201D list is empty.', evidence:[], why:'Appendix E lists the equipment, materials and artefacts supplied so every candidate has the same resources (same tasks and conditions for each candidate, section 5.0).', fix:'List every item the station needs. Write \u201CNone\u201D for a pure communication station.'}]; } },
+ { id:'E07', title:'Checklist covers the required domains and has a workable length', ref:'Appendix E (Examiner\u2019s Guide); section 5.0 (domains of clinical skills)', basis:'guideline', principle:'Validity',
+   run(c){ const o=[]; const n=c.all.length;
+     if(!c.dom.d1.length) o.push({severity:'major', found:'No items under Professionalism and patient safety.', evidence:[], why:'Appendix E opens every station with this domain (patient interaction, ethics, infection control, radiation protection, consent). It is also a domain that must be passed independently.', fix:'Add observable items for patient interaction and for whichever safety items the task involves, such as infection control or consent.'});
+     if(!c.dom.d2.length&&!c.dom.d3.length&&!c.dom.d4.length) o.push({severity:'major', found:'Only professionalism items are present.', evidence:[], why:'A station must assess at least one of communication, diagnostic or clinical management skills as well, otherwise it samples no clinical task.', fix:'Add items for the domain(s) that the task actually tests.'});
+     if(n<6) o.push({severity:'major', found:'Only '+n+' checklist item'+(n===1?'':'s')+' in total.', evidence:[], why:'Too few items cannot sample the task reliably.', fix:'Break the task into its observable steps; aim for roughly 8 to 20 items.'});
+     else if(n>25) o.push({severity:'major', found:n+' checklist items in total.', evidence:[], why:'An examiner has 10 minutes to watch and mark. More than about 25 items cannot be marked accurately.', fix:'Merge trivial steps and keep items that discriminate between safe and unsafe performance.'});
+     return o; } },
+ { id:'E08', title:'Checklist items describe observable behaviour', ref:'Appendix E (Satisfactory or Unsatisfactory); section 5.0 (structured check list)', basis:'guideline', principle:'Reliability', heuristic:true,
+   run(c){ const o=[]; const non=c.all.filter(x=>NONOBS.test(x)), vag=c.all.filter(x=>VAGUE_ITEM.test(x)&&!NONOBS.test(x));
+     if(non.length) o.push({severity:'major', found:non.length+' item'+(non.length>1?'s describe':' describes')+' thinking, not behaviour.', evidence:non.slice(0,5), why:'An examiner can only tick what is seen or heard. Items such as \u201Cunderstands\u201D or \u201Cknows\u201D force inference and make two examiners disagree.', fix:'Rewrite as an action the candidate does or says, for example \u201CStates that aspiration is done before injecting\u201D.'});
+     if(vag.length) o.push({severity:'minor', found:vag.length+' item'+(vag.length>1?'s use':' uses')+' unspecific words such as appropriate, good or properly.', evidence:vag.slice(0,5), why:'Appendix E asks the writer to state the key items that must be completed for a satisfactory mark. Unspecific adjectives leave the standard to each examiner.', fix:'Name the criterion, for example \u201CSelects a long needle\u201D in place of \u201CSelects the appropriate needle\u201D.'});
+     return o; } },
+ { id:'E09', title:'Each item tests one behaviour', ref:'Appendix E (structured check list)', basis:'practice', principle:'Reliability', heuristic:true,
+   run(c){ const bad=c.all.filter(x=>wc(x)>=9&&/\band\b/i.test(x)||/[;\/]/.test(x)); if(!bad.length) return [];
+     return [{severity:'minor', found:bad.length+' item'+(bad.length>1?'s may':' may')+' combine two behaviours.', evidence:bad.slice(0,5), why:'If a candidate does one part and not the other, the examiner cannot tell which box to tick, so marking varies.', fix:'Split each into separate items.'}]; } },
+ { id:'E10', title:'No room for examiner discretion', ref:'Section 5.0 (standardised, same tasks for each candidate)', basis:'guideline', principle:'Reliability',
+   run(c){ const bad=c.all.filter(x=>DISCRETION.test(x)); if(!bad.length) return [];
+     return [{severity:'major', found:bad.length+' item'+(bad.length>1?'s leave':' leaves')+' the standard to the examiner.', evidence:bad.slice(0,5), why:'The OSCE is a standardised, performance-based examination where every candidate faces the same task and is judged on the same criteria. Phrases such as \u201Cif appropriate\u201D or \u201Cetc\u201D let each examiner set a different standard.', fix:'State exactly what must be done, or list the acceptable options.'}]; } },
+ { id:'E11', title:'Global rating (Clear Pass, Borderline, Clear Fail) is included', ref:'Appendix E (global evaluation)', basis:'guideline', principle:'Validity',
+   run(c){ if(c.item.globalRating) return [];
+     return [{severity:'major', found:'The global rating is not included.', evidence:[], why:'Appendix E ends each examiner\u2019s guide with a global evaluation. It supports standard setting and catches candidates who tick enough items but are unsafe overall.', fix:'Add the three-point global rating below the checklist.'}]; } },
+ { id:'E12', title:'Station tests \u201Cshow how\u201D, not recall', ref:'Section 5.0 (Part III; Miller\u2019s Pyramid, Show How)', basis:'guideline', principle:'Validity', heuristic:true, applies:c=>!!c.task,
+   run(c){ const show=(c.task.match(SHOW_VERBS)||[]).length; if(show||!RECALL_VERBS.test(c.task)) return [];
+     return [{severity:'major', found:'The task only asks the candidate to list, state or describe.', evidence:[clip(c.task,120)], why:'Section 5.0 states that the OSCE assesses the \u201Cshow how\u201D level, where candidates demonstrate competence in practice. Recall tasks are better placed in Part I.', fix:'Turn the task into a performance: perform, demonstrate, or explain to the patient.'}]; } },
+ { id:'E13', title:'Safety items match the task (infection control, radiation protection, consent)', ref:'Appendix E (Professionalism and Patient Safety, items C to F)', basis:'guideline', principle:'Validity', heuristic:true,
+   run(c){ const o=[]; const t=c.text.toLowerCase(), k=c.check.toLowerCase();
+     const invasive=/\b(extract\w*|exodontia|inject\w*|anaesthe\w*|anesthe\w*|suture\w*|biops\w*|incision|scal(?:e|ing)|polish\w*|drill\w*|prepar(?:e|ation)|restor\w*|rubber dam|root canal|pulpotomy|impression|cavity|probe|probing)\b/.test(t);
+     const surgical=/\b(extract\w*|exodontia|inject\w*|anaesthe\w*|anesthe\w*|suture\w*|biops\w*|incision|surg\w*|root canal|pulpotomy|prepar\w*|restor\w*|scal(?:e|ing))\b/.test(t);
+     const xray=/\b(radiograph\w*|x-?ray|periapical|bitewing|opg|exposure)\b/.test(t)&&/\b(take|taking|expose|exposing|position|positioning|expose)\b/.test(t);
+     if(invasive&&!/(infection|hand (?:hygiene|wash)|wash\w* (?:his|her|their)? ?hands|glove|aseptic|steril|sharps|ppe|mask)/.test(k)) o.push({severity:'major', found:'The task is clinical but no infection control item appears in the checklist.', evidence:[], why:'Appendix E lists adherence to universal infection control guidelines as a professionalism and patient-safety item. Omitting it lets an unsafe candidate pass.', fix:'Add items such as performs hand hygiene, wears gloves and mask, and disposes of sharps safely.'});
+     if(surgical&&!/consent/.test(k)) o.push({severity:'major', found:'The task is invasive but no consent item appears in the checklist.', evidence:[], why:'Appendix E includes obtaining appropriate informed consent, and competency 61 makes consent a tested outcome.', fix:'Add an item for explaining the procedure, risks and alternatives and obtaining consent before starting.'});
+     if(xray&&!/(radiation|lead apron|thyroid collar|alara|collimat|protect|exposure)/.test(k)) o.push({severity:'major', found:'The task involves radiography but no radiation protection item appears.', evidence:[], why:'Appendix E lists adherence to radiation protection guidelines. It is a legal and safety matter.', fix:'Add items such as justifies the exposure, protects the patient, and positions the operator safely.'});
+     return o; } },
+ { id:'E14', title:'Diagnostic items have the information they need', ref:'Appendix E (Diagnostic skills: results provided above for interpretation)', basis:'guideline', principle:'Validity', heuristic:true,
+   run(c){ if(!c.dom.d3.some(x=>/\b(interpret\w*|results?|radiograph\w*|findings?)\b/i.test(x))) return [];
+     if(c.hasImage||/\b(result|radiograph|finding|shows?|reveals?|reported|chart|photograph|image|blood|reading)\b/i.test(c.text)) return [];
+     return [{severity:'major', found:'A diagnostic item asks for interpretation, but no results or images are given to the candidate.', evidence:c.dom.d3.filter(x=>/\b(interpret\w*|results?|radiograph\w*|findings?)\b/i.test(x)).slice(0,3), why:'Appendix E says the results of diagnostic tests must be provided on the candidate sheet for interpretation. Without them the station cannot test the skill.', fix:'Add the results to the candidate information, or attach the image and tick the image box.'}]; } },
+ { id:'E15', title:'Simulated patient script is complete', ref:'Appendix E (Patient / Actor Instructions)', basis:'guideline', principle:'Reliability',
+   applies:c=>!!c.item.spUsed,
+   run(c){ const t=(c.item.spInstr||'').toLowerCase(); if(!t.trim()) return [{severity:'major', found:'A simulated patient is used but there are no actor instructions.', evidence:[], why:'Appendix E requires the actor\u2019s role, history, chief concern, opening statement, behaviour and affect, and the scenario simulation. Without a script, every candidate meets a different patient, which breaks standardisation.', fix:'Complete the Patient / Actor Instructions section.'}];
+     const miss=[]; if(!/(history|medical|allerg|medication)/.test(t)) miss.push('history'); if(!/(chief|complain|concern|reason for)/.test(t)) miss.push('chief concern'); if(!/(opening|say|states?|\u201C|")/.test(t)) miss.push('opening statement'); if(!/(behav|affect|mannerism|anxious|calm|tone|nervous|angry)/.test(t)) miss.push('behaviour and affect'); if(!/(prompt|open-ended|if asked|when asked)/.test(t)) miss.push('prompts the actor may use');
+     if(!miss.length) return [];
+     return [{severity:'major', found:'The actor instructions do not mention: '+miss.join(', ')+'.', evidence:[], why:'Appendix E lists these headings so the simulated patient behaves the same way for each candidate.', fix:'Add a short line under each missing heading.'}]; } },
+ { id:'E16', title:'Examiner instructions and station organisation are given', ref:'Appendix E (Instructions for Preparation and Examination)', basis:'guideline', principle:'Reliability',
+   run(c){ const o=[]; if(!(c.item.examiner||'').trim()) o.push({severity:'major', found:'There is no instruction to the examiner.', evidence:[], why:'Each station is examined by one examiner (section 5.0), so the instruction sheet is the only standardising control. It should say what to observe, whether to prompt, and when.', fix:'State what the examiner may and may not say, how to handle a stalled candidate, and how to collect the simulated patient\u2019s feedback at the 1-minute break.'});
+     if(!(c.item.prep||'').trim()) o.push({severity:'minor', found:'No set-up or personnel instructions.', evidence:[], why:'Appendix E asks for instructions for organising the station and the personnel required, so each venue prepares an identical station.', fix:'List room set-up, models and equipment to reset between candidates, and the staff needed.'});
+     return o; } },
+ { id:'E17', title:'Any image or artefact referred to is declared', ref:'Section 5.0 (high resolution images where used)', basis:'guideline', principle:'Authenticity',
+   run(c){ const t=c.scenario+' '+c.task+' '+c.all.join(' '); if(IMAGE_REF.test(t)&&!c.hasImage) return [{severity:'minor', found:'The text refers to an image (\u201C'+t.match(IMAGE_REF)[0]+'\u201D) but none is declared.', evidence:[], why:'A missing image makes the station unrunnable.', fix:'Attach the image at high resolution and tick the image box.'}]; return []; } }
+];
+const JUDGE_OSCE = [
+ { id:'J1', text:'The scenario and the simulated patient script are consistent, realistic and the same for every candidate.', ref:'Appendix E; section 5.0', principle:'Authenticity' },
+ { id:'J2', text:'A competent new graduate can finish the task in the 9 minutes after reading time, with time to spare.', ref:'Section 6.0', principle:'Fairness' },
+ { id:'J3', text:'Every checklist item reflects accepted safe practice and the key safety items are marked so a candidate cannot pass without them.', ref:'Appendix E', principle:'Validity' },
+ { id:'J4', text:'Two examiners watching the same performance would tick the same boxes for each item.', ref:'Section 5.0 (structured checklist)', principle:'Reliability' },
+ { id:'J5', text:'Models, equipment and materials can be reset identically for each candidate.', ref:'Section 5.0 (same tasks for each candidate)', principle:'Reliability' },
+ { id:'J6', text:'The station fits the circuit: each domain is tested at least five times across the ten stations and can be passed independently.', ref:'Section 5.0 (domains of clinical skills)', principle:'Validity' }
+];
+
+function parseOSCE(text) {
+  const raw = text.replace(/\r/g, '').split('\n');
+  let levelPA = '';
+  const pre = [];
+  raw.forEach(ln => { const m = ln.match(/^\s*level[^:]*[:\-]\s*(.*)$/i); if (m && levelCodes(m[1]).length) levelPA = levelCodes(m[1]).join(', '); else pre.push(ln); });
+  const { meta, rest } = extractMeta(pre);
+  const heads = [
+    ['equipment', /^\s*provided at (?:the )?station\s*[:\-]?\s*(.*)$/i],
+    ['info', /^\s*(?:information for candidate|candidate information|scenario)\s*[:\-]?\s*(.*)$/i],
+    ['task', /^\s*(?:tasks?(?: to be performed)?|your tasks?)\s*[:\-]?\s*(.*)$/i],
+    ['d1', /^\s*(?:1\)\s*)?professionalism(?:\s*(?:and|&)\s*patient safety)?\s*[:\-]?\s*(.*)$/i],
+    ['d2', /^\s*(?:2\)\s*)?communication(?: skills)?\s*[:\-]?\s*(.*)$/i],
+    ['d3', /^\s*(?:3\)\s*)?diagnostic(?: skills)?\s*[:\-]?\s*(.*)$/i],
+    ['d4', /^\s*(?:4\)\s*)?clinical management\s*[:\-]?\s*(.*)$/i],
+    ['sp', /^\s*(?:patient\s*\/\s*actor instructions|simulated patient(?: instructions)?|actor instructions)\s*[:\-]?\s*(.*)$/i],
+    ['examiner', /^\s*(?:instructions? to examiners?|examiner instructions?)\s*[:\-]?\s*(.*)$/i],
+    ['prep', /^\s*(?:instructions? for (?:preparation|organi[sz]ing)[^:]*|personnel requirements?)\s*[:\-]?\s*(.*)$/i]
+  ];
+  const sec = { equipment: [], info: [], task: [], d1: [], d2: [], d3: [], d4: [], sp: [], examiner: [], prep: [] };
+  let cur = 'info', name = '', age = '', global = false;
+  for (const ln of rest) {
+    let m;
+    if ((m = ln.match(/^\s*patient'?s?\s*name\s*[:\-]\s*(.*)$/i))) { name = m[1].trim(); continue; }
+    if ((m = ln.match(/^\s*age\s*[:\-]\s*(.*)$/i))) { age = m[1].trim(); continue; }
+    if (/clear pass|global (?:rating|evaluation)/i.test(ln)) { global = true; continue; }
+    let hit = false;
+    for (const [k, re] of heads) { if ((m = ln.match(re))) { cur = k; if (m[1] && m[1].trim()) sec[k].push(m[1].trim()); hit = true; break; } }
+    if (!hit && ln.trim()) sec[cur].push(ln.trim());
+  }
+  const join = k => sec[k].join('\n');
+  const spUsed = sec.sp.length > 0 || /simulated patient|actor/i.test(text);
+  return { author: meta.author || '', competencyId: meta.competencyId || '', levelPA, equipment: join('equipment'), patientName: name, patientAge: age, scenario: join('info'), task: join('task'), d1: join('d1'), d2: join('d2'), d3: join('d3'), d4: join('d4'), globalRating: global, spUsed, spInstr: join('sp'), examiner: join('examiner'), prep: join('prep') };
+}
+
+function assess(kind, item) {
+  const cfg = { OBA: [obaCtx, OBA_RULES, JUDGE_OBA], SAQ: [saqCtx, SAQ_RULES, JUDGE_SAQ], OSCE: [oscCtx, OSCE_RULES, JUDGE_OSCE] }[kind];
+  const ctx = cfg[0](item);
+  const res = runRules(cfg[1], ctx);
+  const sum = summarise(res.findings, kind);
+  return Object.assign({ kind, ctx: { competency: ctx.comp } }, res, sum, { judge: cfg[2], totalRules: cfg[1].length });
+}
+
+function reportText(kind, item, r, confirmed) {
+  const L = []; const c = r.ctx.competency;
+  L.push('PQE QUESTION QUALITY REPORT (' + kind + ')');
+  L.push('Unofficial prototype based on the MDC PQE Guidelines endorsed 7 April 2025.');
+  L.push('Verdict: ' + r.verdict + '   Quality index: ' + r.score + '/100');
+  L.push('Critical ' + r.counts.critical + ', Major ' + r.counts.major + ', Minor ' + r.counts.minor);
+  if (c) L.push('Competency ' + c.id + ' (' + (c.level || 'n/a') + '): ' + c.text);
+  L.push('');
+  r.findings.forEach((f, i) => {
+    L.push((i + 1) + '. [' + f.severity.toUpperCase() + '] ' + f.ruleId + ' ' + f.rule + ' (' + f.ref + ')' + (f.heuristic ? ' [heuristic]' : ''));
+    L.push('   Found: ' + f.found);
+    f.evidence.forEach(e => L.push('   Evidence: ' + e));
+    L.push('   Why it matters: ' + f.why);
+    L.push('   How to improve: ' + f.fix);
+    L.push('');
+  });
+  if (!r.findings.length) L.push('No automated findings.\n');
+  L.push('Reviewer judgement checks confirmed: ' + confirmed.length + ' of ' + r.judge.length);
+  r.judge.forEach(j => L.push('  [' + (confirmed.includes(j.id) ? 'x' : ' ') + '] ' + j.text + ' (' + j.ref + ')'));
+  return L.join('\n');
+}
+
+return { COMPETENCIES, PLO_NAMES, compById, OSCE_COMPS, OSCE_PLO, oscById, OSCE_RULES, JUDGE_OSCE, parseOSCE, OBA_RULES, SAQ_RULES, JUDGE_OBA, JUDGE_SAQ, principleList, parseOBA, parseSAQ, assess, reportText, sentences, VERB_MAX };
+})();
+
+
+</script>
+<script>
+const EXAMPLES = {
+ obaStrong: `Author: Example author
+Competency: 5
+Level: C4
+A 34-year-old woman presents with a three-day history of severe, spontaneous, throbbing pain from the lower right first molar that keeps her awake at night. The pain lingers for several minutes after drinking cold water. The tooth has a deep occlusal restoration and is tender to percussion. There is no swelling. A periapical radiograph shows a deep restoration close to the pulp and a normal periodontal ligament space around both roots.
+Which of the following is the most likely pulpal and periapical diagnosis?
+A. Reversible pulpitis with normal apical tissues
+B. Symptomatic irreversible pulpitis with symptomatic apical periodontitis
+C. Pulp necrosis with chronic apical abscess
+D. Previously treated tooth with asymptomatic apical periodontitis
+Answer: B`,
+ obaWeak: `Author: 
+Competency: 5
+Level: C2
+A patient comes to the clinic with toothache.
+Which of the following statements about irreversible pulpitis is NOT true?
+A. The pain is usually spontaneous and lasts long
+B. Pain is relieved by cold in some cases
+C. It is always associated with swelling
+D. Treatment may involve root canal therapy or extraction depending on the restorability of the tooth, the patient's wishes and medical history
+E. All of the above
+Answer: D`,
+ saqStrong: `Author: Example author
+Competency: 2
+Level: C3
+A 3-year-old boy is brought to your clinic by his mother. She reports that he falls asleep each night with a bottle of sweetened milk. Examination shows cavitated carious lesions on the maxillary primary incisors and first molars, with no swelling or pain. His oral hygiene is poor and he drinks fruit juice between meals.
+(a) What is the term used for this pattern of carious lesions in a young child? (1 mark)
+Answer: Early childhood caries. Accept severe early childhood caries, nursing caries or baby bottle tooth decay.
+(b) List three habits in this child that increase the risk of developing new lesions. (3 marks)
+Answer: 1. Bedtime feeding with sweetened milk 2. Frequent sugary drinks (fruit juice) between meals 3. Poor oral hygiene. Accept prolonged bottle use or feeding on demand.
+(c) Outline two preventive measures you would advise the mother to start at home. (2 marks)
+Answer: 1. Supervised twice daily brushing with fluoridated toothpaste 2. Stop the bedtime bottle or replace the contents with plain water. Accept limiting the frequency of sugary drinks.
+(d) Explain why the upper front teeth are affected first in this pattern. (4 marks)
+Answer: 1. Milk pools around the upper incisors when the child sleeps with the bottle 2. Salivary flow falls during sleep 3. The lower incisors are protected by the tongue and by saliva from the submandibular ducts 4. Prolonged exposure to fermentable carbohydrate lowers plaque pH. Any 4 of these.`,
+ saqWeak: `Author: 
+Competency: 2
+Level: C4
+A child has toothache.
+a) Discuss dental caries. (5 marks)
+Answer: Caries is a disease of teeth etc.
+b) What do you know about fluoride, e.g. in toothpaste? (2 marks)
+Answer: It prevents caries.
+c) List three methods of prevention. (2 marks)
+Answer: Brushing, diet`
+};
+
+EXAMPLES.oscStrong = `Author: Example author
+Competency: 39
+Level: P5
+Provided at Station: Dental chair, instrument tray, aspirating syringe, short and long needles, cartridges of 2% lidocaine with 1:80,000 adrenaline, topical anaesthetic gel, gloves, mask, sharps container, mandible model on a manikin
+Patient's Name: Mr Lim
+Age: 42 years
+Information for Candidate: Mr Lim needs a restoration of a deep carious lower right first molar under local anaesthesia. He is medically fit, takes no medication and has no known allergies. He is anxious about injections. You are the dentist and the patient is a simulated patient.
+Task:
+1. Select and assemble the equipment and anaesthetic solution for the injection.
+2. Explain the procedure to the patient and obtain his consent.
+3. Describe the landmarks and technique for the nerve block on the model.
+Professionalism and Patient Safety:
+- Confirms the patient's identity and introduces self
+- Performs hand hygiene
+- Wears gloves and a mask
+- Obtains verbal consent before the injection
+- Disposes of the needle safely in the sharps container
+- Shows empathy towards an anxious patient (with feedback from simulated patient)
+Communication Skills:
+- Explains in plain language what the patient will feel
+- Invites questions and checks the patient's understanding
+Clinical Management:
+- Selects 2% lidocaine with 1:80,000 adrenaline
+- Selects the long needle for an inferior alveolar nerve block
+- Assembles the aspirating syringe with the needle secured
+- States the landmarks for the inferior alveolar nerve block
+- States that aspiration is done before injecting
+Clear Pass / Borderline / Clear Fail
+Patient / Actor Instructions: You are Mr Lim, 42, a healthy office worker with no medication and no allergies. Your chief concern is fear of needles. Opening statement: "Doctor, will the injection hurt?" Behaviour: tense and fidgety at first, relaxing if the dentist explains clearly. If asked, say you have had injections before and felt faint. Prompts you may use: "What will I feel?" and "Is it safe?"
+Instruction to Examiner: Observe without prompting. Do not help the candidate. Record the simulated patient's feedback at the 1-minute break.
+Instructions for Preparation: Set up the tray as listed and replace the needle and cartridge after each candidate. Personnel: one examiner and one simulated patient.`;
+EXAMPLES.oscWeak = `Author:
+Competency: 30
+Level: P3
+Information for Candidate: Patient has toothache. You are the dentist and a simulated patient will attend.
+Task:
+1. Take a history.
+2. Examine the tooth.
+3. Take a radiograph.
+4. Make a diagnosis.
+5. Explain the treatment plan.
+6. Extract the tooth.
+Professionalism and Patient Safety:
+- Understands the patient's problem
+Communication Skills:
+- Communicates well and explains if appropriate, etc.
+Clinical Management:
+- Does the examination properly
+- Gives appropriate treatment`;
+
+
+
+</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function h(tag,props,...kids){const e=document.createElement(tag);if(props)for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v);}kids.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c));});return e;}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let kind='OBA',opts=[],parts=[],answer='',confirmed=new Set(),last=null;
+const blankOpts=()=>[{text:''},{text:''},{text:''},{text:''}];
+const blankParts=()=>[{question:'',marks:'',answer:''},{question:'',marks:'',answer:''},{question:'',marks:'',answer:''}];
+opts=blankOpts();parts=blankParts();
+
+/* tabs */
+const tabs=['check','rules','about'];
+tabs.forEach(t=>$('tab-'+t).addEventListener('click',()=>{tabs.forEach(x=>{$('tab-'+x).setAttribute('aria-selected',x===t);$('view-'+x).hidden=x!==t;});}));
+
+/* competency select */
+function buildComp(){const sel=$('comp');sel.textContent='';sel.append(h('option',{value:'',text:'Select a competency'}));
+ const groups={};
+ if(kind==='OSCE')PQE.OSCE_COMPS.forEach(c=>{const g=PQE.OSCE_PLO[c.plo];(groups[g]=groups[g]||[]).push(c);});
+ else PQE.COMPETENCIES.forEach(c=>{const g=c.practical?'Practical or affective (mainly OSCE)':PQE.PLO_NAMES[c.plo];(groups[g]=groups[g]||[]).push(c);});
+ Object.entries(groups).forEach(([g,list])=>{const og=h('optgroup',{label:g});list.forEach(c=>og.append(h('option',{value:c.id,text:c.id+' ('+(c.level||'level unclear')+') '+(c.text.length>78?c.text.slice(0,77)+'\u2026':c.text)})));sel.append(og);});}
+function compHint(){const c=(kind==='OSCE'?PQE.oscById:PQE.compById)($('comp').value);$('compHint').textContent=c?'Competency '+c.id+': '+c.text+'. Listed level: '+(c.level||'unclear in the guideline')+'.':'';}
+$('comp').addEventListener('change',()=>{compHint();snap();});
+
+/* OBA options */
+function renderOpts(){const box=$('opts');box.textContent='';opts.forEach((o,i)=>{const L=String.fromCharCode(65+i);
+  box.append(h('div',{class:'opt'},h('span',{class:'ltr',text:L}),
+   h('label',{class:'key'},h('input',{type:'radio',name:'ans',value:L,checked:answer===L,'aria-label':'Option '+L+' is the keyed answer',onchange:()=>{answer=L;snap();}}),'Key'),
+   h('input',{type:'text',id:'opt-'+i,value:o.text,'aria-label':'Option '+L,autocomplete:'off',oninput:e=>{opts[i].text=e.target.value;snap();}}),
+   h('button',{class:'btn sm ghost',type:'button','aria-label':'Remove option '+L,text:'Remove',onclick:()=>{sync();opts.splice(i,1);if(answer===L)answer='';else if(answer&&answer.charCodeAt(0)>65+i)answer=String.fromCharCode(answer.charCodeAt(0)-1);renderOpts();snap();}})));});
+ $('opt-add').disabled=opts.length>=6;}
+$('opt-add').addEventListener('click',()=>{sync();if(opts.length<6){opts.push({text:''});renderOpts();snap();}});
+
+/* SAQ parts */
+function renderParts(){const box=$('parts');box.textContent='';parts.forEach((p,i)=>{const L=String.fromCharCode(97+i);
+  box.append(h('div',{class:'part'},h('h3',null,'Part ('+L+')',h('button',{class:'btn sm ghost',type:'button',text:'Remove',onclick:()=>{sync();parts.splice(i,1);renderParts();snap();}})),
+   h('div',{class:'grid3'},h('div',{class:'field'},h('label',{for:'pq-'+i,text:'Question'}),h('textarea',{id:'pq-'+i,rows:2,text:p.question,oninput:e=>{parts[i].question=e.target.value;snap();}})),
+    h('div',{class:'field'},h('label',{for:'pm-'+i,text:'Marks'}),h('input',{type:'number',id:'pm-'+i,min:0,max:10,value:p.marks,oninput:e=>{parts[i].marks=e.target.value;totals();snap();}}))),
+   h('div',{class:'field',style:'margin-bottom:0'},h('label',{for:'pa-'+i,text:'Model answer (one creditable point per line, with acceptable alternatives)'}),h('textarea',{id:'pa-'+i,rows:3,text:p.answer,oninput:e=>{parts[i].answer=e.target.value;snap();}}))));});
+ $('part-add').disabled=parts.length>=8;totals();}
+function totals(){const t=parts.reduce((s,p)=>s+(Number(p.marks)||0),0);$('markTotal').textContent='Total marks so far: '+t+' (must be 10)';}
+$('part-add').addEventListener('click',()=>{sync();if(parts.length<8){parts.push({question:'',marks:'',answer:''});renderParts();snap();}});
+function sync(){opts.forEach((o,i)=>{const e=$('opt-'+i);if(e)o.text=e.value;});parts.forEach((p,i)=>{const q=$('pq-'+i),m=$('pm-'+i),a=$('pa-'+i);if(q)p.question=q.value;if(m)p.marks=m.value;if(a)p.answer=a.value;});}
+
+/* kind switch */
+function syncImg(){$('hiResRow').hidden=!($('hasImage').checked&&kind==='SAQ');}
+function setKind(k){kind=k;document.documentElement.dataset.kind=k;$('kind-oba').checked=k==='OBA';$('kind-saq').checked=k==='SAQ';$('kind-osce').checked=k==='OSCE';$('form-oba').hidden=k!=='OBA';$('form-saq').hidden=k!=='SAQ';$('form-osce').hidden=k!=='OSCE';$('lvl-c').hidden=k==='OSCE';$('lvl-pa').hidden=k!=='OSCE';buildComp();compHint();syncImg();$('results').textContent='';confirmed=new Set();last=null;$('readMsg').textContent='';}
+document.querySelectorAll('input[name=kind]').forEach(r=>r.addEventListener('change',e=>{setKind(e.target.value);snap();}));
+$('hasImage').addEventListener('change',()=>{syncImg();snap();});
+
+/* item */
+const OSC_IDS={equipment:'oscEquip',patientName:'oscName',patientAge:'oscAge',scenario:'oscScenario',task:'oscTask',d1:'oscD1',d2:'oscD2',d3:'oscD3',d4:'oscD4',spInstr:'oscSPText',examiner:'oscExam',prep:'oscPrep'};
+function getItem(){sync();const base={author:$('author').value,competencyId:$('comp').value?Number($('comp').value):'',level:$('level').value,hasImage:$('hasImage').checked};
+ if(kind==='OSCE'){const o=Object.assign(base,{levelPA:$('levelPA').value,globalRating:$('oscGlobal').checked,spUsed:$('oscSP').checked});Object.entries(OSC_IDS).forEach(([k,id])=>{o[k]=$(id).value;});return o;}
+ if(kind==='OBA'){let o=opts.map((x,i)=>({label:String.fromCharCode(65+i),text:x.text}));while(o.length>0&&!o[o.length-1].text.trim()&&o.length>4)o.pop();
+  return Object.assign(base,{stem:$('stem').value,leadIn:$('leadIn').value,options:o,answer});}
+ let ps=parts.map(p=>({question:p.question,marks:p.marks===''?'':Number(p.marks),answer:p.answer}));while(ps.length>3&&!ps[ps.length-1].question.trim()&&!ps[ps.length-1].answer.trim())ps.pop();
+ return Object.assign(base,{vignette:$('vignette').value,parts:ps,hiRes:$('hiRes').checked});}
+function fill(p){ if(p.author!==undefined&&p.author)$('author').value=p.author; if(p.competencyId){$('comp').value=String(p.competencyId);compHint();} if(p.level)$('level').value=p.level;
+ if(kind==='OSCE'){$('levelPA').value=p.levelPA||'';Object.entries(OSC_IDS).forEach(([k,id])=>{$(id).value=p[k]||'';});$('oscGlobal').checked=!!p.globalRating;$('oscSP').checked=!!p.spUsed;}
+ else if(kind==='OBA'){$('stem').value=p.stem||'';$('leadIn').value=p.leadIn||'';opts=(p.options&&p.options.length?p.options:blankOpts()).map(o=>({text:o.text}));while(opts.length<4)opts.push({text:''});answer=p.answer||'';renderOpts();}
+ else{$('vignette').value=p.vignette||'';parts=(p.parts&&p.parts.length?p.parts:blankParts()).map(x=>({question:x.question,marks:x.marks,answer:x.answer}));while(parts.length<3)parts.push({question:'',marks:'',answer:''});renderParts();}
+ snap();}
+
+/* reading */
+function readRaw(text){ if(!text.trim()){msg('Paste or upload a question first.','warn');return;}
+ if(kind==='OBA'){const p=PQE.parseOBA(text);fill(p);const w=[];if(p.options.length<2)w.push('no labelled options were found');if(!p.answer)w.push('no Answer line was found, so tick the key yourself');if(!p.leadIn)w.push('no lead-in question was detected, so type it into the lead-in box');
+  msg('Read '+p.options.length+' option'+(p.options.length===1?'':'s')+(p.answer?', key '+p.answer:'')+'.'+(w.length?' Check: '+w.join('; ')+'.':' Check the fields, then assess.'),w.length?'warn':'good');}
+ else if(kind==='OSCE'){const p=PQE.parseOSCE(text);fill(p);const n=['d1','d2','d3','d4'].reduce((s,k)=>s+(p[k]?p[k].split('\n').length:0),0);const w=[];if(!p.task)w.push('no Task heading was found');if(!n)w.push('no checklist items were found under the four domain headings');if(!p.globalRating)w.push('no global rating line was found');if(!p.patientName||!p.patientAge)w.push('patient name or age is missing');
+  msg('Read '+n+' checklist item'+(n===1?'':'s')+'.'+(w.length?' Check: '+w.join('; ')+'.':' Check the fields, then assess.'),w.length?'warn':'good');}
+ else{const p=PQE.parseSAQ(text);fill(p);const w=[];if(!p.parts.length)w.push('no (a), (b), (c) parts were found');if(p.parts.some(x=>x.marks===''))w.push('some parts have no marks');if(p.parts.some(x=>!x.answer))w.push('some parts have no answer');
+  msg('Read '+p.parts.length+' part'+(p.parts.length===1?'':'s')+'.'+(w.length?' Check: '+w.join('; ')+'.':' Check the fields, then assess.'),w.length?'warn':'good');}}
+function msg(t,c){const m=$('readMsg');m.textContent=t;m.className='msg '+(c||'');}
+$('btn-read').addEventListener('click',()=>readRaw($('raw').value));
+function loadExample(key){const t=EXAMPLES[key];setKind(key.startsWith('oba')?'OBA':key.startsWith('saq')?'SAQ':'OSCE');$('raw').value=t;readRaw(t);msg('Loaded an illustrative example written for this tool. It is not a PQE paper item.','good');}
+$('btn-ex-weak').addEventListener('click',()=>loadExample(kind==='OBA'?'obaWeak':kind==='SAQ'?'saqWeak':'oscWeak'));
+$('btn-ex-good').addEventListener('click',()=>loadExample(kind==='OBA'?'obaStrong':kind==='SAQ'?'saqStrong':'oscStrong'));
+$('btn-clear').addEventListener('click',()=>{['raw','author','stem','leadIn','vignette'].forEach(i=>$(i).value='');$('comp').value='';$('level').value='';$('levelPA').value='';Object.values(OSC_IDS).forEach(id=>{$(id).value='';});$('oscGlobal').checked=false;$('oscSP').checked=false;$('hasImage').checked=false;$('hiRes').checked=false;syncImg();compHint();opts=blankOpts();parts=blankParts();answer='';renderOpts();renderParts();$('results').textContent='';confirmed=new Set();last=null;msg('');snap();});
+
+/* files */
+function docxText(xml){return xml.replace(/<w:tab\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<\/w:tc>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/\n{3,}/g,'\n\n');}
+async function readFile(f){const n=f.name.toLowerCase();
+ if(/\.(txt|md|text)$/.test(n))return await f.text();
+ if(n.endsWith('.docx')){if(!window.JSZip)throw new Error('The .docx reader did not load (it needs a network connection once). Paste the text instead.');const z=await JSZip.loadAsync(await f.arrayBuffer());const x=z.file('word/document.xml');if(!x)throw new Error('This .docx has no readable body.');return docxText(await x.async('string'));}
+ throw new Error('Use .docx, .txt or .md, or paste the text. PDF files are not read; save the item as .docx first.');}
+async function handleFile(f){if(!f)return;try{const t=await readFile(f);$('raw').value=t;readRaw(t);}catch(e){msg(e.message,'warn');}}
+$('file').addEventListener('change',e=>handleFile(e.target.files[0]));
+const drop=$('drop');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+
+/* results */
+const pcol=v=>v>=90?'var(--ok)':v>=70?'var(--min)':v>=50?'var(--maj)':'var(--crit)';
+function renderResult(r,item){const box=$('results');box.textContent='';last={r,item};
+ const c=r.counts;
+ box.append(h('div',{class:'verdict t-'+r.tone},h('div',null,h('h2',{text:r.verdict}),h('p',{text:c.critical+' critical, '+c.major+' major, '+c.minor+' minor finding'+(r.findings.length===1?'':'s')+' from '+r.totalRules+' checks. '+(r.skipped.length?r.skipped.length+' not applicable.':'')})),h('div',{class:'score'},String(r.score),h('small',{text:'Quality index'}))));
+ box.append(h('div',{class:'card'},h('h2',{text:'Five principles of good question design'}),h('p',{class:'hint',text:'Section 5.0 of the guideline. A bar falls when a finding is tagged to that principle.'}),
+  h('div',{class:'pbars'},PQE.principleList.map(p=>h('div',{class:'pb'},h('span',{text:p}),h('div',{class:'track'},h('div',{class:'fill',style:'width:'+r.principles[p]+'%;background:'+pcol(r.principles[p])})),h('span',{class:'n',text:String(r.principles[p])}))))));
+ box.append(h('div',{class:'sec-title',text:r.findings.length?'What to fix, most serious first':'No automated findings'}));
+ r.findings.forEach((f,i)=>box.append(h('article',{class:'f s-'+f.severity},
+  h('div',{class:'fh'},h('span',{class:'pill '+f.severity,text:f.severity}),h('span',{class:'chip',text:f.ruleId}),h('span',{class:'chip',text:f.ref}),h('span',{class:'chip',text:f.basis==='guideline'?'PQE guideline':'Good item-writing practice'}),f.heuristic?h('span',{class:'chip',text:'Heuristic, verify'}):null,h('span',{class:'chip',text:f.principle})),
+  h('h3',{text:f.rule}),
+  h('div',{class:'lab',text:'What was found'}),h('p',{text:f.found}),
+  f.evidence&&f.evidence.length?f.evidence.map(e=>h('div',{class:'ev',text:e})):null,
+  h('div',{class:'lab',text:'Why it matters'}),h('p',{text:f.why}),
+  h('div',{class:'lab',text:'How to improve it'}),h('p',{class:'fix',text:f.fix}))));
+ if(r.passed.length)box.append(h('details',{class:'pass'},h('summary',{text:r.passed.length+' checks passed'}),h('ul',null,r.passed.map(p=>h('li',null,h('span',{class:'ok',text:'Pass'}),p.id+' '+p.title+' ('+p.ref+')')))));
+ const j=h('div',{class:'card judge'},h('h2',{text:'Reviewer judgement checks'}),h('p',{class:'hint',text:'The software cannot decide these. A subject expert should confirm each one before the item goes to vetting.'}));
+ r.judge.forEach(x=>j.append(h('label',null,h('input',{type:'checkbox',checked:confirmed.has(x.id),onchange:e=>{e.target.checked?confirmed.add(x.id):confirmed.delete(x.id);status();}}),h('span',null,x.text,h('span',{class:'ref',text:x.ref+' | '+x.principle})))));
+ const st=h('div',{class:'status',id:'finalStatus'});j.append(st);box.append(j);
+ function status(){const ready=r.tone==='pass'&&confirmed.size===r.judge.length;st.className='status'+(ready?' ready':'');
+  st.textContent=ready?'Ready for committee vetting: automated checks clear and all judgement checks confirmed.':(r.tone==='pass'?'Automated checks clear. '+(r.judge.length-confirmed.size)+' judgement check'+(r.judge.length-confirmed.size===1?'':'s')+' still to confirm.':'Not ready: fix the findings above, then assess again.');}
+ status();
+ const cb=h('div',{class:'card'},h('div',{class:'row'},h('button',{class:'btn',type:'button',text:'Copy report as text',onclick:copyReport}),h('span',{class:'msg',id:'copyMsg',role:'status',style:'margin:0'})));box.append(cb);
+ if(!reduce)box.scrollIntoView({behavior:'smooth',block:'start'});else box.scrollIntoView();}
+function copyReport(){if(!last)return;const text=PQE.reportText(kind,last.item,last.r,[...confirmed]);const m=$('copyMsg');
+ const fallback=()=>{let t=$('copyBox');if(!t){t=h('textarea',{class:'copybox',id:'copyBox',readonly:true});$('copyMsg').parentNode.parentNode.append(t);}t.value=text;t.focus();t.select();m.textContent='Select all and copy from the box below.';};
+ try{navigator.clipboard.writeText(text).then(()=>{m.textContent='Report copied.';},fallback);}catch(e){fallback();}}
+$('btn-assess').addEventListener('click',()=>{const item=getItem();const r=PQE.assess(kind,item);confirmed=new Set();renderResult(r,item);});
+
+/* rules view */
+function ruleTable(el,rules){el.append(h('thead',null,h('tr',null,['ID','Check','Reference','Source','Principle'].map(t=>h('th',{text:t})))));
+ el.append(h('tbody',null,rules.map(r=>h('tr',null,h('td',{class:'id',text:r.id}),h('td',null,r.title,r.heuristic?h('span',{class:'chip',style:'margin-left:6px',text:'heuristic'}):null),h('td',{text:r.ref}),h('td',{text:r.basis==='guideline'?'PQE guideline':'Good practice'}),h('td',{text:r.principle})))));}
+ruleTable($('rt-oba'),PQE.OBA_RULES);ruleTable($('rt-saq'),PQE.SAQ_RULES);ruleTable($('rt-osce'),PQE.OSCE_RULES);
+
+/* keep typed work across page updates */
+function snap(){try{window.claude?.hot?.snapshot(()=>({kind,item:(()=>{try{return getItem()}catch(e){return null}})(),raw:$('raw').value}));}catch(e){}}
+function start(d){d=d||{};renderOpts();renderParts();setKind(d.kind||'OBA');
+ if(d.kind){if(d.item){fill(d.item);if(d.item.hasImage){$('hasImage').checked=true;syncImg();}$('hiRes').checked=!!d.item.hiRes;}$('raw').value=d.raw||'';}
+ ['raw','author','stem','leadIn','vignette','levelPA',...Object.values(OSC_IDS)].forEach(i=>$(i).addEventListener('input',snap));['level','hiRes','oscGlobal','oscSP'].forEach(i=>$(i).addEventListener('change',snap));}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+})();
+</script>
+</body>
+</html>
