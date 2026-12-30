@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PQE Question Quality Checker</title>
-<meta name="claude:search" content="A browser tool where dental faculty paste or upload a One Best Answer, Short Answer Question or OSCE station and get a strict quality check against the Malaysian Dental Council PQE question-writing guidelines. It scores the item, explains every failure and shows how to fix it. Resembles an item-writing checklist or exam question linter. Runs locally in the page.">
+<meta name="claude:search" content="A browser tool where faculty in dentistry, medicine, pharmacy, nursing and chiropractic paste or upload a One Best Answer, Short Answer Question or OSCE station and get a strict quality check against the dental PQE guidelines or published item-writing and Malaysian programme standards. It scores the item, explains every failure and shows how to fix it. Resembles an item-writing checklist or exam question linter. Runs locally in the page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: a quiet working document. One column, cards for steps, results read like a marked-up script. */
-:root{--bg:#f3f5f9;--surface:#fff;--surface2:#f7f9fc;--ink:#152033;--muted:#566275;--line:#d6dde8;--accent:#1d4ea8;--accent-weak:#e6eefb;--accent-ink:#fff;
+:root{--bg:#f3f5f9;--surface:#fff;--surface2:#f7f9fc;--ink:#152033;--muted:#566275;--line:#d6dde8;--accent:#b3402a;--accent-weak:#fbe9e4;--accent-ink:#fff;
 --crit:#a8201a;--crit-bg:#fdecea;--maj:#a14a00;--maj-bg:#fff0e0;--min:#7a5b00;--min-bg:#fff7d6;--ok:#17703d;--ok-bg:#e6f4ec;--rev:#44546e;--rev-bg:#edf1f7;
 --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'IBM Plex Serif',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--surface:#151f2f;--surface2:#1a2639;--ink:#e7ecf4;--muted:#9aa8bd;--line:#2a3850;--accent:#86aef7;--accent-weak:#1c2c4a;--accent-ink:#0b1424;--crit:#ff8f87;--crit-bg:#3a1b1a;--maj:#ffb069;--maj-bg:#3a2813;--min:#f0cf63;--min-bg:#37300f;--ok:#6fd49a;--ok-bg:#12301f;--rev:#a9b8d1;--rev-bg:#1e2a3d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1522;--surface:#151f2f;--surface2:#1a2639;--ink:#e7ecf4;--muted:#9aa8bd;--line:#2a3850;--accent:#86aef7;--accent-weak:#1c2c4a;--accent-ink:#0b1424;--crit:#ff8f87;--crit-bg:#3a1b1a;--maj:#ffb069;--maj-bg:#3a2813;--min:#f0cf63;--min-bg:#37300f;--ok:#6fd49a;--ok-bg:#12301f;--rev:#a9b8d1;--rev-bg:#1e2a3d;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--surface:#151f2f;--surface2:#1a2639;--ink:#e7ecf4;--muted:#9aa8bd;--line:#2a3850;--accent:#f0a08c;--accent-weak:#3a1f19;--accent-ink:#0b1424;--crit:#ff8f87;--crit-bg:#3a1b1a;--maj:#ffb069;--maj-bg:#3a2813;--min:#f0cf63;--min-bg:#37300f;--ok:#6fd49a;--ok-bg:#12301f;--rev:#a9b8d1;--rev-bg:#1e2a3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1522;--surface:#151f2f;--surface2:#1a2639;--ink:#e7ecf4;--muted:#9aa8bd;--line:#2a3850;--accent:#f0a08c;--accent-weak:#3a1f19;--accent-ink:#0b1424;--crit:#ff8f87;--crit-bg:#3a1b1a;--maj:#ffb069;--maj-bg:#3a2813;--min:#f0cf63;--min-bg:#37300f;--ok:#6fd49a;--ok-bg:#12301f;--rev:#a9b8d1;--rev-bg:#1e2a3d;color-scheme:dark}
 /* Each question type has its own accent so users can tell at a glance which checker they are in. */
-:root[data-kind="SAQ"]{--accent:#6a3fb5;--accent-weak:#efe8fb}
-:root[data-kind="OSCE"]{--accent:#0a7280;--accent-weak:#dff2f4}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-kind="SAQ"]{--accent:#b79cf2;--accent-weak:#2a2144}:root:not([data-theme="light"])[data-kind="OSCE"]{--accent:#5cc7d6;--accent-weak:#12333a}}
-:root[data-theme="dark"][data-kind="SAQ"]{--accent:#b79cf2;--accent-weak:#2a2144}
-:root[data-theme="dark"][data-kind="OSCE"]{--accent:#5cc7d6;--accent-weak:#12333a}
+:root[data-kind="SAQ"]{--accent:#9a5b00;--accent-weak:#fcefd9}
+:root[data-kind="OSCE"]{--accent:#8a2f62;--accent-weak:#f8e6f0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-kind="SAQ"]{--accent:#f0be72;--accent-weak:#3a2a10}:root:not([data-theme="light"])[data-kind="OSCE"]{--accent:#e49bc4;--accent-weak:#3a1a2c}}
+:root[data-theme="dark"][data-kind="SAQ"]{--accent:#f0be72;--accent-weak:#3a2a10}
+:root[data-theme="dark"][data-kind="OSCE"]{--accent:#e49bc4;--accent-weak:#3a1a2c}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-text-size-adjust:100%}
@@ -33,7 +33,10 @@ a{color:var(--accent)}
 </head>
 <body>
 <style>
-.top{border-top:5px solid var(--accent);padding:32px 0 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+.top{border-top:5px solid var(--accent);padding:32px 0 20px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--accent-weak),var(--surface) 70%)}
+.wip{margin:12px 0 8px;padding:10px 14px;border:1px solid var(--accent);border-left-width:5px;border-radius:8px;background:var(--surface);font-size:14px;max-width:70ch}
+.wip strong{color:var(--accent)}
+.foot{padding:22px 0 34px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:24px}
 .eyebrow{margin:0 0 6px;font:500 12px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .top h1{font:600 clamp(26px,5vw,36px)/1.15 var(--serif)}
 .lede{margin:10px 0 0;max-width:62ch;color:var(--muted)}
@@ -57,13 +60,14 @@ main{padding:24px 0 64px}
 .seg .full{font-weight:400;font-size:13px;opacity:.85;margin-left:6px}
 .seg label::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--dot)}
 .seg label:has(input:checked)::before{background:var(--accent-ink)}
-.seg label[data-k=OBA]{--dot:#1d4ea8}.seg label[data-k=SAQ]{--dot:#6a3fb5}.seg label[data-k=OSCE]{--dot:#0a7280}
+.seg label[data-k=OBA]{--dot:#b3402a}.seg label[data-k=SAQ]{--dot:#9a5b00}.seg label[data-k=OSCE]{--dot:#8a2f62}
 @media (max-width:560px){.seg .full{display:none}.seg label{padding:9px 14px}}
 </style>
 <header class="top"><div class="wrap">
-  <p class="eyebrow">Unofficial prototype, not an MDC product</p>
+  <p class="eyebrow">Unofficial prototype, not endorsed by the MDC, MMC or any regulator</p>
   <h1>PQE Question Quality Checker</h1>
-  <p class="lede">Paste or upload a One Best Answer (OBA), Short Answer Question (SAQ) or OSCE station. The checker applies the MDC guidelines for developing PQE questions, explains each failure and shows how to repair it.</p>
+  <p class="lede">Paste or upload a One Best Answer (OBA), Short Answer Question (SAQ) or OSCE station. Choose a standards profile (dental PQE, MBBS, or Allied Health: Pharmacy, Nursing, Chiropractic). The checker applies that profile's rules, explains each failure and shows how to repair it.</p>
+  <p class="wip"><strong>Work in progress (beta).</strong> This tool is not finished. Rules, wording and scores may change, some checks are heuristic, and results are prompts for peer review, not decisions. Please report anything that looks wrong.</p>
   <p class="priv">Runs entirely in this page. Questions are never uploaded or stored.</p>
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" id="tab-check" aria-selected="true" aria-controls="view-check" type="button">Check a question</button>
@@ -109,10 +113,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .comphint{font-size:13px;color:var(--muted);margin:-8px 0 14px}
 @media (max-width:520px){.opt{grid-template-columns:auto 1fr auto}.opt .key{grid-column:2/4}}
 </style>
+  <div class="card" id="profCard">
+    <h2>Standards profile</h2>
+    <div class="field" style="margin-bottom:8px"><label for="profile">Apply the standards for</label>
+      <select id="profile">
+        <option value="DENT">Dental: MDC PQE guidelines (2025)</option>
+        <option value="MBBS">MBBS: MMC and MQA standards, NBME item-writing guidance</option>
+        <optgroup label="Allied Health">
+          <option value="PHARM">Pharmacy</option>
+          <option value="NURS">Nursing</option>
+          <option value="CHIRO">Chiropractic</option>
+        </optgroup>
+      </select></div>
+    <p class="hint" id="profNote" style="margin:0"></p>
+  </div>
+
   <div class="seg" role="radiogroup" aria-label="Question type">
     <label data-k="OBA"><input type="radio" name="kind" id="kind-oba" value="OBA" checked><span>OBA<span class="full">One Best Answer</span></span></label>
     <label data-k="SAQ"><input type="radio" name="kind" id="kind-saq" value="SAQ"><span>SAQ<span class="full">Short Answer</span></span></label>
-    <label data-k="OSCE"><input type="radio" name="kind" id="kind-osce" value="OSCE"><span>OSCE<span class="full">Part III station</span></span></label>
+    <label data-k="OSCE"><input type="radio" name="kind" id="kind-osce" value="OSCE"><span>OSCE<span class="full" id="osceFull">Part III station</span></span></label>
   </div>
 
   <div class="card">
@@ -130,9 +149,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 
   <div class="card">
     <h2><span class="step">2</span>Check the details</h2>
-    <p class="hint">These mirror the PQE templates (Appendix C for OBA, D for SAQ, E for OSCE).</p>
+    <p class="hint" id="step2hint">These mirror the PQE templates (Appendix C for OBA, D for SAQ, E for OSCE).</p>
     <div class="grid3">
-      <div class="field"><label for="comp">Outcome or competency (blueprint)</label><select id="comp"></select></div>
+      <div class="field" id="comp-wrap"><label for="comp">Outcome or competency (blueprint)</label><select id="comp"></select></div>
+      <div class="field" id="outcome-wrap" hidden style="grid-column:1/-1"><label for="outcome">Programme learning outcome or competency this item tests</label><textarea id="outcome" rows="2" placeholder="Type the outcome as written in your programme document, e.g. Apply guideline-based management of acute coronary syndromes"></textarea></div>
+      <div class="field" id="cluster-wrap" hidden><label for="cluster">MQF learning outcome domain</label><select id="cluster"><option value="">Select</option></select></div>
       <div class="field" id="lvl-pa" hidden><label for="levelPA">Level (P and A codes)</label><input type="text" id="levelPA" placeholder="e.g. P5 or P4, A3" autocomplete="off"></div>
       <div class="field" id="lvl-c"><label for="level">Level (Bloom)</label><select id="level"><option value="">Select</option><option>C1</option><option>C2</option><option>C3</option><option>C4</option><option>C5</option><option>C6</option></select></div>
     </div>
@@ -193,34 +214,37 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .prose h3{font:600 16px var(--sans);margin:18px 0 6px}
 .prose ul{padding-left:20px;margin:6px 0}
 </style>
-  <div class="card"><h2>Rules applied to OBA items</h2><p class="hint">Source shows whether the rule comes from the guideline text or from established item-writing practice. Heuristic checks use wording patterns and always need a human look.</p><div class="scroll-x"><table class="rtab" id="rt-oba"></table></div></div>
-  <div class="card"><h2>Rules applied to SAQ items</h2><div class="scroll-x"><table class="rtab" id="rt-saq"></table></div></div>
-  <div class="card"><h2>Rules applied to OSCE stations</h2><div class="scroll-x"><table class="rtab" id="rt-osce"></table></div></div>
+  <div class="card" id="profPanel"></div>
+  <div class="card"><h2 id="h-oba">Rules applied to OBA items</h2><p class="hint">Source shows whether the rule comes from the selected standard or from established item-writing practice. Heuristic checks use wording patterns and always need a human look.</p><div class="scroll-x"><table class="rtab" id="rt-oba"></table></div></div>
+  <div class="card"><h2 id="h-saq">Rules applied to SAQ items</h2><div class="scroll-x"><table class="rtab" id="rt-saq"></table></div></div>
+  <div class="card"><h2 id="h-osce">Rules applied to OSCE stations</h2><div class="scroll-x"><table class="rtab" id="rt-osce"></table></div></div>
 </section>
 
 <section class="view" id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+  <div class="card prose" id="about-prof"></div>
   <div class="card prose">
     <h2>How scoring works</h2>
-    <p>Every finding is Critical, Major or Minor. Critical findings make an item unusable as written (for example a missing answer key, a prohibited term such as &ldquo;All of the above&rdquo;, or SAQ marks that do not total 10). Major findings breach a stated guideline point or a core item-writing principle. Minor findings weaken the item without breaking a rule.</p>
+    <p>Every finding is Critical, Major or Minor. Critical findings make an item unusable as written (for example a missing answer key, too few options, or, in the dental profile, a prohibited term such as &ldquo;All of the above&rdquo; or SAQ marks that do not total 10). Major findings breach a stated guideline point or a core item-writing principle. Minor findings weaken the item without breaking a rule.</p>
     <ul>
       <li><strong>Return to author:</strong> any Critical finding, or three or more Major findings.</li>
       <li><strong>Major revision:</strong> one or two Major findings.</li>
       <li><strong>Minor revision:</strong> Minor findings only.</li>
       <li><strong>Meets the automated checks:</strong> no findings. The item is ready for committee vetting only after the reviewer judgement checks are also confirmed.</li>
     </ul>
-    <p>OSCE stations use the same scale. The quality index starts at 100 and loses 30 for each Critical, 12 for each Major and 4 for each Minor finding. The five principle bars (Clarity, Reliability, Validity, Authenticity, Fairness) are the five principles in section 5.0 of the guideline; each finding is tagged to one of them and the bar loses twice the finding&rsquo;s penalty.</p>
+    <p>OSCE stations use the same scale. The quality index starts at 100 and loses 30 for each Critical, 12 for each Major and 4 for each Minor finding. The five principle bars (Clarity, Reliability, Validity, Authenticity, Fairness) are the five principles in section 5.0 of the dental guideline, and are reused for the other profiles; each finding is tagged to one of them and the bar loses twice the finding&rsquo;s penalty.</p>
     <h3>What the software cannot judge</h3>
     <p>It cannot decide whether the key is clinically correct, whether distractors are plausible, whether the content is current, or whether an image is adequate. These appear as reviewer judgement checks that a person must confirm. Checks marked Heuristic infer meaning from wording and can be wrong, so read the evidence shown before acting on them.</p>
     <h3>OSCE stations</h3><p>The OSCE rules follow section 5.0 (Part III) and the Appendix E template. They check the paperwork that makes a station standardised: scenario, task, checklist, global rating, simulated patient script and examiner instructions. They cannot watch a performance, judge whether a checklist item reflects safe practice, or check that the ten-station circuit tests each domain at least five times. Those appear as reviewer judgement checks. Competencies 33, 34 and 38 are examined in Part II and are not offered here.</p><h3>Levels and verbs</h3>
     <p>The check of lead-in or command words against the declared level uses a general Bloom verb list and a few lead-in patterns. The official MDC verb list is in Appendix B of the guideline (a set of tables, supplied as images). It can be loaded into the VERB_MAX table in this page&rsquo;s script to replace the general list.</p>
     <h3>Evidence behind the item-writing rules</h3>
     <p>Rules marked &ldquo;Good item-writing practice&rdquo; come from the wider literature, not the PQE text. The evidence on how much item-writing flaws change results is mixed. Downing (2005, <em>Advances in Health Sciences Education</em>) reported that flawed items add construct-irrelevant variance and disadvantage some medical students. Tarrant and Ware (2008, <em>Medical Education</em> 42:198 to 206) found flawed items common in high-stakes nursing tests but not disadvantaging borderline students. Ali and Ruit (2015, <em>Perspectives on Medical Education</em> 4:244 to 251) reported that correcting flaws and raising the tested cognitive level improved discrimination. Because of this mixed picture, the checker keeps guideline rules and good practice separate in every report.</p>
-    <h3>Source and status</h3>
+    <h3>Dental profile: source and status</h3>
     <p>Rules follow <em>Guidelines for Developing Questions for Professional Qualifying Examination (PQE) under Dental Act 2018</em>, endorsed by the Malaysian Dental Council at its 17th meeting on 7 April 2025. This page is an unofficial prototype and not an MDC product. Competency 60 is printed as &ldquo;C12&rdquo; in the guideline, so its level is not checked.</p>
   </div>
 </section>
 
 </div></main>
+<footer class="foot"><div class="wrap">Web App Developed by: Prof Muneer Gohar Babar (IMU University)</div></footer>
 
 <style>
 .verdict{border-radius:12px;border:1px solid var(--line);padding:20px;margin-bottom:16px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
@@ -326,7 +350,7 @@ const jaccard = (a, b) => { const A = new Set(words(a)), B = new Set(words(b)); 
 const q = t => '\u201C' + t.trim().replace(/\s+/g, ' ') + '\u201D';
 const clip = (t, n = 140) => { t = t.trim().replace(/\s+/g, ' '); return t.length > n ? t.slice(0, n - 1) + '\u2026' : t; };
 
-const CLINICAL_CUES = /\b(\d{1,3}[- ]?(?:year|yr|month|week)s?[- ]old|years? old|patient|presents?|presented|presenting|complains?|complained|history of|examination|on examination|radiograph|opg|bitewing|periapical|swelling|pain|lesion|mobility|probing|bleeding|medication|allerg\w+|referred|attends?|attended|clinic|parent|mother|father|child|boy|girl|man|woman|gingiva\w*|caries|carious|ulcer|biopsy|extraction|impression|prescri\w+)\b/gi;
+const CLINICAL_CUES = /\b(\d{1,3}[- ]?(?:year|yr|month|week)s?[- ]old|years? old|patient|presents?|presented|presenting|complains?|complained|history of|examination|on examination|radiograph|opg|bitewing|periapical|swelling|pain|lesion|mobility|probing|bleeding|medication|allerg\w+|referred|attends?|attended|clinic|parent|mother|father|child|boy|girl|man|woman|gingiva\w*|caries|carious|ulcer|biopsy|extraction|impression|prescri\w+|dose|doses|mg|mL|tablet|capsule|pharmacist|dispens\w+|client|nurse|nursing|ward|vital signs|blood pressure|mmHg|spine|spinal|lumbar|cervical|thoracic|adjustment|manipulation|diagnos\w+|treatment|symptoms?|admitted|discharged)\b/gi;
 const IMG_NOUN = '(?:figure|fig\\.|image|photograph|photo|picture|radiograph|opg|panoramic|bitewing|periapical|cephalogram|histolog\\w+|clinical picture|diagram|chart|graph)';
 const IMAGE_REF = new RegExp('\\b(?:' + '(?:figure|fig\\.|image|photograph|photo|picture|diagram|chart|graph)\\b|' + IMG_NOUN + '\\b[^.?]{0,25}\\b(?:shown|below|above|illustrated|provided|attached|displayed)\\b|\\b(?:shown|illustrated|displayed|refer to|see|study|examine|review)\\b[^.?]{0,25}\\b' + IMG_NOUN + ')', 'i');
 const NUMW = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8 };
@@ -343,7 +367,8 @@ function extractMeta(lines) {
   for (const ln of lines) {
     let m;
     if ((m = ln.match(/^\s*author\s*[:\-]\s*(.*)$/i))) { meta.author = m[1].trim(); continue; }
-    if ((m = ln.match(/^\s*(?:outcome\s*\/?\s*competency[^:]*|competency[^:]*)\s*[:\-]\s*(.*)$/i))) { const n = m[1].match(/\d+/); if (n) meta.competencyId = Number(n[0]); continue; }
+    if ((m = ln.match(/^\s*(?:mqf[^:]*|cluster[^:]*)[:\-]\s*(C\s*[1-5][A-F]?)\b/i))) { meta.cluster = m[1].replace(/\s/g, '').toUpperCase(); continue; }
+    if ((m = ln.match(/^\s*(?:outcome\s*\/?\s*competency[^:]*|outcome[^:]*|competency[^:]*)\s*[:\-]\s*(.*)$/i))) { const n = m[1].match(/^\s*(\d+)\b/); if (n) meta.competencyId = Number(n[1]); else if (m[1].trim()) meta.outcome = m[1].trim(); continue; }
     if ((m = ln.match(/^\s*level[^:]*[:\-]\s*(.*)$/i))) { const n = m[1].match(/C\s*([1-6])/i); if (n) meta.level = 'C' + n[1]; continue; }
     if (/^\s*(date vetted|item analysis|coding)\b/i.test(ln)) continue;
     rest.push(ln);
@@ -401,7 +426,7 @@ function parseOBA(text) {
     if (looksLead) { leadIn = last; const before = ss.slice(0, -1).join(' '); stem = [...lines2.slice(0, -1), before].filter(Boolean).join('\n'); }
     else stem = lines2.join('\n');
   }
-  return { author: meta.author || '', competencyId: meta.competencyId || '', level: meta.level || '', stem: stem.trim(), leadIn: leadIn.trim(), options, answer };
+  return { author: meta.author || '', competencyId: meta.competencyId || '', outcome: meta.outcome || '', cluster: meta.cluster || '', level: meta.level || '', stem: stem.trim(), leadIn: leadIn.trim(), options, answer };
 }
 
 function parseSAQ(text) {
@@ -425,7 +450,7 @@ function parseSAQ(text) {
     p.question = p.question.replace(/\s+/g, ' ').trim();
   });
   const vignette = vign.join('\n').replace(/^\s*(?:question\s*)?\d+[\.\)]\s*/i, '').replace(/^\s*vignette\s*[:\-]?\s*/i, '').trim();
-  return { author: meta.author || '', competencyId: meta.competencyId || '', level: meta.level || '', vignette, parts };
+  return { author: meta.author || '', competencyId: meta.competencyId || '', outcome: meta.outcome || '', cluster: meta.cluster || '', level: meta.level || '', vignette, parts };
 }
 
 /* ---------- Rule framework ---------- */
@@ -442,16 +467,17 @@ function runRules(rules, ctx) {
   return { findings, passed, skipped };
 }
 
-function summarise(findings, kind) {
+function summarise(findings, kind, prof) {
+  const std = !prof || prof.id === 'DENT' ? 'PQE' : prof.short;
   const n = { critical: 0, major: 0, minor: 0 };
   findings.forEach(f => n[f.severity]++);
   const pen = { critical: 30, major: 12, minor: 4 };
   const score = Math.max(0, 100 - n.critical * pen.critical - n.major * pen.major - n.minor * pen.minor);
   let verdict, tone;
-  if (n.critical > 0 || n.major >= 3) { verdict = 'Return to author: does not meet the PQE standard'; tone = 'critical'; }
+  if (n.critical > 0 || n.major >= 3) { verdict = (!prof || prof.id === 'DENT') ? 'Return to author: does not meet the PQE standard' : 'Return to author: does not meet the ' + std + ' checks'; tone = 'critical'; }
   else if (n.major > 0) { verdict = 'Major revision required'; tone = 'major'; }
   else if (n.minor > 0) { verdict = 'Minor revision required'; tone = 'minor'; }
-  else { verdict = 'Meets the automated PQE checks'; tone = 'pass'; }
+  else { verdict = 'Meets the automated ' + std + ' checks'; tone = 'pass'; }
   const principles = {};
   principleList.forEach(p => { principles[p] = 100; });
   findings.forEach(f => { principles[f.principle] = Math.max(0, (principles[f.principle] ?? 100) - pen[f.severity] * 2); });
@@ -837,10 +863,10 @@ function parseOSCE(text) {
     ['equipment', /^\s*provided at (?:the )?station\s*[:\-]?\s*(.*)$/i],
     ['info', /^\s*(?:information for candidate|candidate information|scenario)\s*[:\-]?\s*(.*)$/i],
     ['task', /^\s*(?:tasks?(?: to be performed)?|your tasks?)\s*[:\-]?\s*(.*)$/i],
-    ['d1', /^\s*(?:1\)\s*)?professionalism(?:\s*(?:and|&)\s*patient safety)?\s*[:\-]?\s*(.*)$/i],
-    ['d2', /^\s*(?:2\)\s*)?communication(?: skills)?\s*[:\-]?\s*(.*)$/i],
-    ['d3', /^\s*(?:3\)\s*)?diagnostic(?: skills)?\s*[:\-]?\s*(.*)$/i],
-    ['d4', /^\s*(?:4\)\s*)?clinical management\s*[:\-]?\s*(.*)$/i],
+    ['d1', /^\s*(?:1\)\s*)?professionalism(?:\s*(?:and|&)\s*patient safety|,\s*ethics\s*(?:and|&)\s*safety)?\s*[:\-]?\s*(.*)$/i],
+    ['d2', /^\s*(?:2\)\s*)?communication(?: and interpersonal)?(?: skills)?\s*[:\-]?\s*(.*)$/i],
+    ['d3', /^\s*(?:3\)\s*)?(?:diagnostic|reasoning and decision[- ]making|cognitive)(?: skills)?\s*[:\-]?\s*(.*)$/i],
+    ['d4', /^\s*(?:4\)\s*)?(?:clinical management|practical or clinical skills|practical skills|clinical skills)\s*[:\-]?\s*(.*)$/i],
     ['sp', /^\s*(?:patient\s*\/\s*actor instructions|simulated patient(?: instructions)?|actor instructions)\s*[:\-]?\s*(.*)$/i],
     ['examiner', /^\s*(?:instructions? to examiners?|examiner instructions?)\s*[:\-]?\s*(.*)$/i],
     ['prep', /^\s*(?:instructions? for (?:preparation|organi[sz]ing)[^:]*|personnel requirements?)\s*[:\-]?\s*(.*)$/i]
@@ -858,24 +884,240 @@ function parseOSCE(text) {
   }
   const join = k => sec[k].join('\n');
   const spUsed = sec.sp.length > 0 || /simulated patient|actor/i.test(text);
-  return { author: meta.author || '', competencyId: meta.competencyId || '', levelPA, equipment: join('equipment'), patientName: name, patientAge: age, scenario: join('info'), task: join('task'), d1: join('d1'), d2: join('d2'), d3: join('d3'), d4: join('d4'), globalRating: global, spUsed, spInstr: join('sp'), examiner: join('examiner'), prep: join('prep') };
+  return { author: meta.author || '', competencyId: meta.competencyId || '', outcome: meta.outcome || '', cluster: meta.cluster || '', levelPA, equipment: join('equipment'), patientName: name, patientAge: age, scenario: join('info'), task: join('task'), d1: join('d1'), d2: join('d2'), d3: join('d3'), d4: join('d4'), globalRating: global, spUsed, spInstr: join('sp'), examiner: join('examiner'), prep: join('prep') };
 }
 
+/* ---------- Standards profiles ---------- */
+/* Dental PQE uses the MDC rules above unchanged. The other profiles reuse the checks that are general item-writing
+   practice, re-label every rule with the published source it rests on, and replace the checks that were specific to the
+   MDC templates (competency table, four options, 10 marks, 10 minute station, four named domains). */
+const MQF_CLUSTERS = [['C1', 'Cluster 1: Knowledge and understanding'], ['C2', 'Cluster 2: Cognitive skills'], ['C3A', 'Cluster 3A: Practical skills'], ['C3B', 'Cluster 3B: Interpersonal skills'], ['C3C', 'Cluster 3C: Communication skills'], ['C3D', 'Cluster 3D: Digital skills'], ['C3E', 'Cluster 3E: Numeracy skills'], ['C3F', 'Cluster 3F: Leadership, autonomy and responsibility'], ['C4A', 'Cluster 4A: Personal skills'], ['C4B', 'Cluster 4B: Entrepreneurial skills'], ['C5', 'Cluster 5: Ethics and professionalism']];
+
+const SRC = {
+  MDC: { short: 'MDC PQE guidelines', title: 'Guidelines for Developing Questions for Professional Qualifying Examination (PQE) under Dental Act 2018', issuer: 'Malaysian Dental Council, endorsed at the 17th MDC Meeting on 7 April 2025', url: '', use: 'All dental PQE rules: OBA (section 5.0, Appendix C), SAQ (section 5.0, Appendix D), OSCE (section 5.0 Part III, Appendix E), the blueprint and the competency table.' },
+  NBME: { short: 'NBME Item-Writing Guide', title: 'NBME Item-Writing Guide: Constructing Written Test Questions for the Health Sciences, 6th edition (2020)', issuer: 'National Board of Medical Examiners', url: 'https://nbme.org/item-writing-guide', use: 'One-best-answer rules (Chapter 5, Rules 1 to 5), technical item flaws (Chapter 3), item formats and option rules (Chapter 2) and the vignette template (Chapter 6).' },
+  GGP: { short: 'MQA GGP: Assessment of Student Learning', title: 'Guidelines to Good Practices: Assessment of Student Learning, 2nd edition (November 2023)', issuer: 'Malaysian Qualifications Agency', url: 'https://office.iium.edu.my/kca/wp-content/uploads/2024/10/GGP-ASSESSMENT-STUDENT-LEARNING-9223-FINAL-V3.pdf', use: 'Constructive alignment (use the same action verb as the learning outcome), blueprint or table of specifications, answer keys and rubrics, and vetting and moderation of questions (Table 12).' },
+  MQF: { short: 'MQF 2nd edition', title: 'Malaysian Qualifications Framework, 2nd edition', issuer: 'Malaysian Qualifications Agency', url: 'https://cgs.unimap.edu.my/v2/2020/MQF.pdf', use: 'The five clusters (eleven domains) of learning outcomes used to classify the outcome a question tests.' },
+  AMEE: { short: 'AMEE Guide 81 Part II', title: 'The Objective Structured Clinical Examination (OSCE): AMEE Guide No. 81, Part II: Organisation and administration (Khan, Gaunt, Ramachandran and Pushkar, 2013, Medical Teacher 35:e1447 to e1463)', issuer: 'Association for Medical Education in Europe', url: 'https://informahealthcare.com/doi/abs/10.3109/0142159X.2013.818635', use: 'Station template (station information, candidate instructions, examiner information, simulated patient information), checklist and global rating design, and number of stations.' },
+  MMC: { short: 'MMC Standards (2nd ed.)', title: 'Standards for Undergraduate Medical Education, 2nd edition (2022)', issuer: 'Malaysian Medical Council with the Malaysian Qualifications Agency', url: 'https://mmc.gov.my/wp-content/uploads/2025/09/Standards-for-Undergraduate-Medical-Education-2nd-Edition.pdf', use: 'Clause 2.2.1: a valid and reliable assessment tool for each learning domain, shown by an assessment blueprint.' },
+  PHARM: { short: 'Pharmacy Board Standards 2024', title: 'Standards for Undergraduate Pharmacy Programme 2024', issuer: 'Pharmacy Board of Malaysia, Ministry of Health Malaysia', url: '', use: 'Clauses 2.1.1, 2.2.1 to 2.2.3 on alignment to MQF level, assessment blueprint, validity, reliability, fairness, moderation and passing marks.' },
+  NURS: { short: 'Malaysian Nursing Board Standards 2025', title: 'Standard Criteria for Accreditation of Nursing Programmes 2025', issuer: 'Malaysian Nursing Board, Ministry of Health Malaysia', url: '', use: 'Clauses 2.1 to 2.3 on alignment, assessment methods (MCQ, SAQ, SEQ, MEQ, OSCE and OSPE), validity, reliability, fairness and passing marks.' },
+  TCM: { short: 'MQA T&CM Programme Standards (2021)', title: 'Programme Standards: Traditional and Complementary Medicine, 2nd edition (October 2021)', issuer: 'Malaysian Qualifications Agency quality assurance framework for T&CM programmes, which include chiropractic', url: '', use: 'Section 3: assessment must match the learning outcomes, marking guidelines such as rubrics, and suggested methods such as OSCE, OSPE and clinical reasoning vignettes.' }
+};
+
+const NONDENT_DOMAINS = ['Professionalism, ethics and safety', 'Communication and interpersonal skills', 'Reasoning and decision making', 'Practical or clinical skills'];
+const COMMON_NOT_LOADED = ['The MQA Guidelines to Good Practices were read only as far as section 3.4.2; later sections, including any guidance on clinical assessment, were not available to me.', 'NBME guidance on the item formats it no longer uses was not read in full.'];
+
+const PROFILES = {
+  DENT: { id: 'DENT', family: 'DENT', label: 'Dental: MDC PQE guidelines', short: 'Dental PQE', comp: 'table', alignRef: '', sources: ['MDC'], oscDomains: ['Professionalism and patient safety', 'Communication skills', 'Diagnostic skills', 'Clinical management'], obaMaxOpts: 6, saqTotal: 10, programme: [], notLoaded: [] },
+  MBBS: { id: 'MBBS', family: 'MBBS', label: 'MBBS: MMC and MQA standards, NBME item-writing guidance', short: 'MBBS', comp: 'free', alignRef: 'MMC Standards (2022) 2.2.1; MQA GGP (2023) 2.2 and 2.5', sources: ['MMC', 'GGP', 'MQF', 'NBME', 'AMEE'], oscDomains: NONDENT_DOMAINS, obaMaxOpts: 8, saqTotal: null,
+    programme: ['Medical schools must use a valid and reliable assessment tool for each learning domain, and the blueprint is the evidence (MMC Standards 2.2.1).', 'The MMC lists core competencies in Section 4 of its standards. This checker does not load them, so type the competency or outcome your question tests.', 'The MMC website lists a third edition (2026) as a final draft. Check whether it changes any requirement before relying on the 2022 text.'],
+    notLoaded: ['The MMC core competency domains (Section 4) and the MMC assessment clauses beyond 2.2.1 were not available to me, so they are not encoded.'].concat(COMMON_NOT_LOADED) },
+  PHARM: { id: 'PHARM', family: 'ALLIED', label: 'Allied Health: Pharmacy', short: 'Pharmacy', comp: 'free', alignRef: 'Pharmacy Board Standards (2024) 2.1.1, 2.2.1(b); MQA GGP (2023) 2.2 and 2.5', sources: ['PHARM', 'GGP', 'MQF', 'NBME', 'AMEE'], oscDomains: NONDENT_DOMAINS, obaMaxOpts: 8, saqTotal: null,
+    programme: ['Provide an assessment blueprint showing that the methods validly measure the outcomes and competencies (2.2.1b).', 'Show how validity, reliability, integrity, currency and fairness are ensured and reviewed (2.2.2a).', 'Name the committee and process that verifies and moderates summative assessments (2.2.2b).', 'Provide recent final examination questions with answer schemes for accreditation (2.2.2e).', 'Assessment must be consistent with MQF Level 6 (2.1.1). The pass mark is 50% (2.2.3a and b).'],
+    notLoaded: ['The 2024 standards text I could read does not describe an OSCE format, a standard setting method or an item bank, so the OSCE checks here rest on AMEE Guide 81 and general practice.'].concat(COMMON_NOT_LOADED) },
+  NURS: { id: 'NURS', family: 'ALLIED', label: 'Allied Health: Nursing', short: 'Nursing', comp: 'free', alignRef: 'Malaysian Nursing Board Standards (2025) 2.1.1 and 2.2.1; MQA GGP (2023) 2.2 and 2.5', sources: ['NURS', 'GGP', 'MQF', 'NBME', 'AMEE'], oscDomains: NONDENT_DOMAINS, obaMaxOpts: 8, saqTotal: null,
+    programme: ['Final theory examinations may use MCQ, SAQ, SEQ or MEQ at the end of the semester (2.2.8.1).', 'Practical assessment includes OSCE or OSPE and real-scenario clinical examinations, started after sufficient clinical exposure (2.2.8.2). Skills lab and simulation ward procedure stations should have checklists (5.1.4.2 and 5.1.4.7).', 'Basic Medical Science and Nursing Science courses carry 60% for the final written examination (2.2.5). Clinical placement courses are assessed 100% by continuous assessment (2.2.6).', 'The pass mark is 50% and Grade C is the minimum passing grade for each module (2.2.9). All core competency procedures must be completed to 100% for licensing (2.2.8.2).'],
+    notLoaded: ['I read only the first part of the nursing standards text. It contained no guidance on an assessment blueprint, standard setting, moderation or an item bank, so those are not encoded.'].concat(COMMON_NOT_LOADED) },
+  CHIRO: { id: 'CHIRO', family: 'ALLIED', label: 'Allied Health: Chiropractic', short: 'Chiropractic', comp: 'free', alignRef: 'MQA T&CM Programme Standards (2021) section 3; MQA GGP (2023) 2.2 and 2.5', sources: ['TCM', 'GGP', 'MQF', 'NBME', 'AMEE'], oscDomains: NONDENT_DOMAINS, obaMaxOpts: 8, saqTotal: null,
+    programme: ['Assessment must include formative and summative components that match the learning outcomes. Students must pass both continuous and final assessment in every core course, with a 50% pass mark.', 'Providers must have clear marking guidelines such as rubrics. At bachelor level, theory is 50 to 70% and practical 30 to 50% of assessment (Table 3).', 'Table 3 lists OSCE, OSPE, clinical reasoning vignettes, logbooks and viva voce as suggested methods. They are examples, not requirements.', 'Chiropractic is a practice area regulated under the Traditional and Complementary Medicine Act 2016 (Act 775).'],
+    notLoaded: ['The T&CM Programme Standards give no chiropractic specific learning outcomes or clinical assessment requirements, and say nothing on blueprints, validity, reliability or moderation, so only the general section 3 rules are encoded.', 'Accreditation by the Council on Chiropractic Education Australasia has its own standards. They were not read and are not encoded.'].concat(COMMON_NOT_LOADED) }
+};
+const profOf = item => PROFILES[(item && item.profile) || 'DENT'] || PROFILES.DENT;
+const isDent = p => !p || p.id === 'DENT';
+
+/* Wording and sourcing for rules that are kept for the other profiles. ref uses {ALIGN} and {AMEE} placeholders. */
+const AMEE_REF = 'AMEE Guide 81 Part II (station template)';
+const NON_META = {
+  O03: { ref: 'NBME Ch. 5 Rule 2; Ch. 6 (vignette template)', basis: 'standard' },
+  O04: { ref: 'NBME Ch. 5 Rule 3 (focused, closed, clear lead-in)', basis: 'standard' },
+  O05: { ref: 'NBME Ch. 2 (cover-the-options) and Ch. 5 Rule 3', basis: 'standard' },
+  O06: { ref: 'NBME Ch. 3 (negatively phrased lead-ins)', basis: 'standard' },
+  O07: { ref: 'NBME Ch. 2 and 3 (none of the above, absolute terms, true-false families)', basis: 'standard', title: 'No \u201Cnone of the above\u201D, \u201Call of the above\u201D, absolute terms or combination options' },
+  O09: { ref: 'Basic item integrity', basis: 'practice' },
+  O10: { ref: 'Basic item integrity', basis: 'practice' },
+  O11: { ref: 'NBME Ch. 5 Rule 4; Ch. 3 (nonparallel options)', basis: 'standard' },
+  O12: { ref: 'NBME Ch. 3 (correct option stands out)', basis: 'standard' },
+  O13: { ref: 'NBME Ch. 3 (grammatical cues)', basis: 'standard' },
+  O14: { ref: 'NBME Ch. 3 (word repetition, clang clues)', basis: 'standard' },
+  O15: { ref: 'NBME Ch. 2 and 3 (vague terms)', basis: 'standard' },
+  O16: { ref: 'NBME Ch. 3 (long or complex options, complicated stems)', basis: 'standard' },
+  O17: { ref: 'NBME media guidance (image quality and accessibility)', basis: 'practice' },
+  O18: { ref: 'MQA GGP 2.2 (use the same action verb as the outcome)', basis: 'standard', title: 'Lead-in demand fits the declared level' },
+  S03: { ref: 'NBME Ch. 6 (clinical vignette)', basis: 'practice', title: 'Vignette is a realistic scenario (or a labelled photo or diagram)' },
+  S06: { ref: 'MQA GGP Table 12 (answer key, answer scheme or rubric)', basis: 'standard' },
+  S07: { ref: 'Good practice (marks follow the responses expected)', basis: 'practice' },
+  S08: { ref: 'MQA GGP glossary 9 (state what students must do)', basis: 'standard' },
+  S09: { ref: 'Good practice (open-ended tasks mark unreliably)', basis: 'practice' },
+  S10: { ref: 'NBME Ch. 3 (cueing)', basis: 'practice' },
+  S11: { ref: 'Good practice (alignment to the vignette)', basis: 'practice' },
+  S12: { ref: 'MQA GGP Table 12 (inter-rater reliability)', basis: 'standard' },
+  S13: { ref: 'MQA GGP Table 12 (answer scheme)', basis: 'standard' },
+  S14: { ref: 'Good practice (short answers)', basis: 'practice' },
+  S15: { ref: 'Good practice (image quality)', basis: 'practice' },
+  S16: { ref: 'MQA GGP 2.2 (use the same action verb as the outcome)', basis: 'standard' },
+  S17: { ref: 'NBME Ch. 2 and 3 (vague terms)', basis: 'practice' },
+  S18: { ref: 'Good practice', basis: 'practice' },
+  E03: { ref: AMEE_REF + ' (candidate instructions)', basis: 'standard', title: 'Candidate information gives the patient, setting and a realistic scenario' },
+  E04: { ref: AMEE_REF + ' (task clarity)', basis: 'standard', title: 'Task is stated, uses action verbs and is a manageable size' },
+  E05: { ref: 'Good practice (reading load)', basis: 'practice', title: 'Candidate information can be read in the reading time' },
+  E06: { ref: AMEE_REF + ' (resources)', basis: 'standard' },
+  E08: { ref: 'Good practice (observable checklist items)', basis: 'practice' },
+  E09: { ref: 'Good practice', basis: 'practice' },
+  E10: { ref: AMEE_REF + ' (what examiners may and may not do)', basis: 'standard' },
+  E11: { ref: 'AMEE Guide 81 (global rating scales)', basis: 'standard', title: 'Global rating is included' },
+  E12: { ref: 'Good practice (performance, not recall)', basis: 'practice', title: 'Station tests performance, not recall' },
+  E13: { ref: 'Good practice (patient safety)', basis: 'practice' },
+  E14: { ref: 'Good practice', basis: 'practice' },
+  E15: { ref: AMEE_REF + ' (simulated patient information)', basis: 'standard' },
+  E16: { ref: AMEE_REF + ' (examiner and site organiser information)', basis: 'standard' },
+  E17: { ref: 'Good practice (image quality)', basis: 'practice' }
+};
+const NON_DROP = new Set(['O02', 'S02', 'S04', 'E02']);
+const FALLBACK_WHY = {
+  O07: 'The NBME guide lists none of the above, all of the above, absolute terms and combined options among item flaws. They reward test-taking tactics, so the score reflects test wiseness as well as knowledge.',
+  S07: 'Marks should follow the number of distinct creditable responses, so that two markers award the same total.',
+  S09: 'Open-ended wording invites many valid answers that markers score differently, which lowers reliability.',
+  E06: 'Listing the equipment and materials supplied lets every candidate work with the same resources and lets the circuit be set up identically.',
+  E13: 'Safety steps such as infection control, consent and radiation protection, where relevant, are part of safe practice. Leaving them off the checklist lets an unsafe candidate pass.',
+  E16: 'Every station must be set up identically for each candidate, so set-up and staffing instructions are needed.',
+  E04: 'Stations are short, and a task list that is too long or has no action verbs cannot be completed and observed reliably in the time allowed.',
+  E05: 'Candidates have only a short time to read the station before it begins, and long sheets disadvantage slower readers and readers in a second language.'
+};
+
+const anyLevelCodes = t => [...new Set(((t || '').toUpperCase().match(/[CPA][1-7]/g)) || [])];
+const NON_REPL = {
+  O01: { id: 'O01', title: 'Outcome, level and author recorded', ref: '{ALIGN}', basis: 'standard', principle: 'Validity',
+    run(c) { const it = c.item, o = [];
+      if (!(it.outcome || '').trim()) o.push({ severity: 'major', found: 'No programme learning outcome or competency has been stated.', evidence: [], why: 'Assessment has to be aligned to the programme learning outcomes and shown on an assessment blueprint. An item that is not mapped to an outcome cannot be placed on the blueprint, which weakens content validity.', fix: 'Type the programme learning outcome or competency this question is written to test. If it covers more than one outcome, the item is probably testing too much and should be split.' });
+      if (!it.cluster) o.push({ severity: 'minor', found: 'No MQF learning outcome domain has been selected.', evidence: [], why: 'Malaysian programme outcomes are expressed in the five clusters (eleven domains) of the MQF, so the domain shows which kind of learning the item samples.', fix: 'Select the MQF domain that fits the outcome, for example Cluster 2 for cognitive skills or Cluster 3A for practical skills.' });
+      if (!it.level) o.push({ severity: 'major', found: 'No Bloom\u2019s taxonomy level has been declared.', evidence: [], why: 'The MQA guidance asks for the assessment to use the same action verb and level as the learning outcome. Without a declared level the lead-in cannot be checked against it.', fix: 'Enter the level (C1 to C6) that the outcome demands and make sure the lead-in asks for that level of thinking.' });
+      if (!(it.author || '').trim()) o.push({ severity: 'minor', found: 'Author is blank.', evidence: [], why: 'The author is needed so that the vetting committee can return the item for revision.', fix: 'Add the author\u2019s name or code.' });
+      return o; } },
+  O08: { id: 'O08', title: 'Enough options for a best-answer item', ref: 'NBME Ch. 2 (a key plus three to seven distractors)', basis: 'standard', principle: 'Validity',
+    run(c) { const n = c.opts.length;
+      if (n < 3) return [{ severity: 'critical', found: 'Only ' + n + ' option' + (n === 1 ? '' : 's') + ' supplied.', evidence: [], why: 'A best-answer item needs a keyed answer plus several plausible distractors. With fewer than three options the item is essentially guessable.', fix: 'Provide at least four options: one correct answer and three plausible distractors of the same category.' }];
+      if (n < 4) return [{ severity: 'major', found: 'Only ' + n + ' options supplied.', evidence: [], why: 'The NBME guide describes one key plus roughly three to seven distractors. Three options give a 33% chance of a correct guess, which lowers the reliability of the score.', fix: 'Add one more plausible distractor from the same category as the others.' }];
+      if (n > 8) return [{ severity: 'minor', found: n + ' options supplied.', evidence: [], why: 'More than about eight options adds reading load without improving discrimination, and the extra distractors are rarely plausible.', fix: 'Keep the plausible distractors only.' }];
+      return []; } },
+  S01: { id: 'S01', title: 'Outcome, level and author recorded', ref: '{ALIGN}', basis: 'standard', principle: 'Validity',
+    run(c) { const it = c.item, o = [];
+      if (!(it.outcome || '').trim()) o.push({ severity: 'major', found: 'No programme learning outcome or competency has been stated.', evidence: [], why: 'Assessment has to be aligned to the programme learning outcomes and shown on an assessment blueprint. A question that is not mapped to an outcome cannot be placed on the blueprint.', fix: 'Type the outcome or competency that the whole question is written to test.' });
+      if (!it.cluster) o.push({ severity: 'minor', found: 'No MQF learning outcome domain has been selected.', evidence: [], why: 'The domain shows which kind of learning the item samples.', fix: 'Select the MQF domain that fits the outcome.' });
+      if (!it.level) o.push({ severity: 'major', found: 'No Bloom\u2019s taxonomy level has been declared.', evidence: [], why: 'The MQA guidance asks for the assessment to use the same action verb and level as the learning outcome. Without a declared level the command words cannot be checked against it.', fix: 'Enter the C-level for the outcome.' });
+      if (!(it.author || '').trim()) o.push({ severity: 'minor', found: 'Author is blank.', evidence: [], why: 'The author is needed for vetting.', fix: 'Add the author\u2019s name or code.' });
+      return o; } },
+  S05: { id: 'S05', title: 'Marks given for every part and a total is stated', ref: 'MQA GGP Table 12 (marking schemes); good practice', basis: 'standard', principle: 'Reliability',
+    run(c) { const o = []; const miss = c.parts.filter(p => !p.marks || p.marks <= 0);
+      if (miss.length) o.push({ severity: 'major', found: 'Marks are missing or zero for part' + (miss.length > 1 ? 's' : '') + ' (' + miss.map(p => p.letter).join(', ') + ').', evidence: [], why: 'Without marks for each part, two markers cannot give the same total, and the weight of each response is not visible to candidates.', fix: 'Allocate marks according to the number of responses required and their importance, and print them beside each part.' });
+      if (!miss.length && c.parts.length && c.total <= 0) o.push({ severity: 'major', found: 'The parts add up to ' + c.total + ' marks.', evidence: [], why: 'A question with no total cannot be weighted on the paper.', fix: 'Enter the marks for each part.' });
+      return o; } },
+  E01: { id: 'E01', title: 'Outcome, level and author recorded', ref: '{ALIGN}', basis: 'standard', principle: 'Validity',
+    run(c) { const it = c.item, o = [];
+      if (!(it.outcome || '').trim()) o.push({ severity: 'major', found: 'No programme learning outcome or competency has been stated.', evidence: [], why: 'An OSCE station has to be mapped to an outcome and placed on the blueprint, otherwise the circuit cannot show that each outcome is sampled.', fix: 'Type the outcome or competency the station tests. If the station tests several, split the tasks or choose the dominant one.' });
+      if (!anyLevelCodes(it.levelPA).length) o.push({ severity: 'major', found: it.levelPA && it.levelPA.trim() ? 'The level \u201C' + it.levelPA + '\u201D is not a recognised code.' : 'No level has been declared.', evidence: [], why: 'The level shows how much independence and skill the station demands, and the checklist must be set to match it.', fix: 'Enter the level using the taxonomy your programme uses, for example P4, A3 or C3.' });
+      if (!it.cluster) o.push({ severity: 'minor', found: 'No MQF learning outcome domain has been selected.', evidence: [], why: 'The domain shows which kind of learning the station samples.', fix: 'Select the MQF domain, for example Cluster 3A for practical skills.' });
+      if (!(it.author || '').trim()) o.push({ severity: 'minor', found: 'Author is blank.', evidence: [], why: 'The author is needed for vetting.', fix: 'Add the author\u2019s name or code.' });
+      return o; } },
+  E07: { id: 'E07', title: 'Checklist has observable items across more than one domain and a workable length', ref: 'AMEE Guide 81 Part II (checklist design)', basis: 'practice', principle: 'Validity',
+    run(c) { const o = []; const n = c.all.length; const used = ['d1', 'd2', 'd3', 'd4'].filter(k => c.dom[k].length).length;
+      if (n < 6) o.push({ severity: 'major', found: 'Only ' + n + ' checklist item' + (n === 1 ? '' : 's') + ' in total.', evidence: [], why: 'Too few items cannot sample the task reliably.', fix: 'Break the task into its observable steps. Aim for roughly 8 to 20 items.' });
+      else if (n > 25) o.push({ severity: 'major', found: n + ' checklist items in total.', evidence: [], why: 'An examiner has the length of one station to watch and mark. More than about 25 items cannot be marked accurately.', fix: 'Merge trivial steps and keep the items that separate safe from unsafe performance.' });
+      if (n >= 6 && used < 2) o.push({ severity: 'minor', found: 'All checklist items sit under one domain.', evidence: [], why: 'Most clinical tasks involve more than one kind of skill, for example the clinical skill itself and communication or safety. A single-domain checklist may leave part of the task unmarked.', fix: 'Add items for the other skills the task needs, such as explaining to the patient or maintaining safety.' });
+      return o; } }
+};
+
+function fmtRef(ref, prof) { return (ref || '').replace('{ALIGN}', prof.alignRef).replace('{AMEE}', AMEE_REF); }
+function adaptRules(base, prof) {
+  const out = [];
+  for (const r of base) {
+    if (NON_DROP.has(r.id)) continue;
+    const src = NON_REPL[r.id] || r, meta = NON_META[r.id] || {};
+    out.push(Object.assign({}, src, { ref: fmtRef(meta.ref || src.ref, prof), basis: meta.basis || src.basis, title: meta.title || src.title }));
+  }
+  return out;
+}
+const MDC_TOK = /(?:\b[Ss]ection \d|\bAppendix [A-E]|\bPQE\b|\bMDC\b|\bPart (?:I|II|III)\b|\bcompetency 61\b|\b10 minutes\b|\b1[- ]minute\b|\bone minute\b)/;
+const stripMdc = t => { if (!t) return t; return sentences(t).filter(x => !MDC_TOK.test(x)).join(' '); };
+function adaptFinding(f) {
+  const g = Object.assign({}, f);
+  const why = stripMdc(f.why);
+  g.why = why || FALLBACK_WHY[f.ruleId] || ('This weakens the ' + String(f.principle).toLowerCase() + ' of the question.');
+  const fx = stripMdc(f.fix); if (fx) g.fix = fx;
+  if (f.ruleId === 'O07' && f.severity === 'critical') g.severity = 'major';
+  return g;
+}
+
+const JUDGE_EXTRA = {
+  MBBS: 'The content is consistent with the core competencies set by the Malaysian Medical Council and is pitched at the level of a new medical graduate.',
+  PHARM: 'Doses, units and calculations are correct and use the units in routine use in Malaysia. The scenario is within pharmacy practice.',
+  NURS: 'The scenario reflects safe nursing care within the scope of practice of a registered nurse in Malaysia.',
+  CHIRO: 'The content is consistent with the programme outcomes and with the scope of chiropractic practice in Malaysia.'
+};
+function judgeFor(kind, prof) {
+  const extra = { id: 'J7', text: JUDGE_EXTRA[prof.id] || JUDGE_EXTRA[prof.family], ref: 'Programme standards', principle: 'Validity' };
+  let list;
+  if (kind === 'OBA') list = [
+    { id: 'J1', text: 'The item tests an important concept and applies knowledge to a realistic situation, not an isolated fact.', ref: 'NBME Ch. 5 Rules 1 and 2', principle: 'Authenticity' },
+    { id: 'J2', text: 'All options are plausible, belong to one category and are written in the same form.', ref: 'NBME Ch. 5 Rule 4', principle: 'Fairness' },
+    { id: 'J3', text: 'A knowledgeable candidate could answer after reading only the stem and lead-in (cover-the-options test).', ref: 'NBME Ch. 2', principle: 'Clarity' },
+    { id: 'J4', text: 'Exactly one option is the best answer according to current accepted evidence or guidelines, and each distractor is clearly inferior.', ref: 'NBME Ch. 5', principle: 'Validity' },
+    { id: 'J5', text: 'The content is current, relevant to practice in Malaysia and pitched at the level of the programme.', ref: 'MQF level descriptors', principle: 'Fairness' },
+    { id: 'J6', text: 'The stem contains no irrelevant or misleading detail, and no detail gives away the answer.', ref: 'NBME Ch. 3 (complicated stems)', principle: 'Reliability' }];
+  else if (kind === 'SAQ') list = [
+    { id: 'J1', text: 'The scenario is authentic and the clinical or practice facts are internally consistent.', ref: 'Good practice', principle: 'Authenticity' },
+    { id: 'J2', text: 'Each part is answerable from the vignette and the expected knowledge, and a candidate who misses one part can still attempt the others.', ref: 'Good practice', principle: 'Fairness' },
+    { id: 'J3', text: 'The model answers are correct, current and complete, including every reasonable alternative.', ref: 'MQA GGP Table 12 (answer scheme)', principle: 'Reliability' },
+    { id: 'J4', text: 'Marks reflect the importance of each response, and two independent markers would give the same score.', ref: 'MQA GGP Table 12 (inter-rater reliability)', principle: 'Reliability' },
+    { id: 'J5', text: 'The task is neither too complex nor open to many ways of expressing the answer.', ref: 'Good practice', principle: 'Clarity' },
+    { id: 'J6', text: 'The content measures the stated outcome at the level of the programme.', ref: 'MQA GGP 2.2', principle: 'Validity' }];
+  else list = [
+    { id: 'J1', text: 'The scenario and the simulated patient script are consistent, realistic and the same for every candidate.', ref: AMEE_REF, principle: 'Authenticity' },
+    { id: 'J2', text: 'A competent new graduate can finish the task in the station time, with time to spare.', ref: AMEE_REF, principle: 'Fairness' },
+    { id: 'J3', text: 'Every checklist item reflects accepted safe practice and the key safety items are marked so a candidate cannot pass without them.', ref: 'Good practice', principle: 'Validity' },
+    { id: 'J4', text: 'Two examiners watching the same performance would tick the same boxes for each item.', ref: 'AMEE Guide 81 (examiner training)', principle: 'Reliability' },
+    { id: 'J5', text: 'Models, equipment and materials can be reset identically for each candidate.', ref: AMEE_REF, principle: 'Reliability' },
+    { id: 'J6', text: 'The station fits the circuit blueprint, and the circuit has enough well-built stations for reliable results. AMEE Guide 81 suggests roughly 14 to 18.', ref: 'AMEE Guide 81', principle: 'Validity' }];
+  return list.concat([extra]);
+}
+
+const RULESETS = {};
+function rulesFor(kind, prof) {
+  const k = kind + ':' + prof.id; if (RULESETS[k]) return RULESETS[k];
+  const base = { OBA: OBA_RULES, SAQ: SAQ_RULES, OSCE: OSCE_RULES }[kind];
+  return (RULESETS[k] = isDent(prof) ? base : adaptRules(base, prof));
+}
+const cleanOutcome = t => (t || '').replace(/^\s*(?:students?|learners?|graduates?|candidates?)?\s*(?:will|should|must|are expected to)?\s*(?:be able to)?\s*(?:to\s+)?/i, '').trim();
+function pseudoComp(item) { const t = cleanOutcome(item.outcome); return t ? { id: 'outcome', level: item.level || '', text: t, practical: false } : null; }
+function fixWording(t) {
+  return (t || '').replace(/competency outcome (?:is|\()/g, m => 'the declared outcome ' + (m.endsWith('(') ? '(' : 'is')).replace(/but the competency is (C\d)/g, 'but the declared level is $1').replace(/but competency outcome is (C\d)/g, 'but the declared level is $1').replace(/choose a competency listed at a higher level/g, 'raise the declared level only if the outcome truly demands it');
+}
 function assess(kind, item) {
-  const cfg = { OBA: [obaCtx, OBA_RULES, JUDGE_OBA], SAQ: [saqCtx, SAQ_RULES, JUDGE_SAQ], OSCE: [oscCtx, OSCE_RULES, JUDGE_OSCE] }[kind];
+  const prof = profOf(item);
+  const cfg = { OBA: [obaCtx, JUDGE_OBA], SAQ: [saqCtx, JUDGE_SAQ], OSCE: [oscCtx, JUDGE_OSCE] }[kind];
+  const rules = rulesFor(kind, prof);
   const ctx = cfg[0](item);
-  const res = runRules(cfg[1], ctx);
-  const sum = summarise(res.findings, kind);
-  return Object.assign({ kind, ctx: { competency: ctx.comp } }, res, sum, { judge: cfg[2], totalRules: cfg[1].length });
+  if (!isDent(prof)) {
+    if (kind === 'OSCE') { ctx.comp = null; ctx.declared = anyLevelCodes(item.levelPA); }
+    else { ctx.comp = pseudoComp(item); ctx.expected = ctx.comp && /^C[1-6]$/.test(item.level) ? LEVEL_NUM[item.level] : null; }
+  }
+  const res = runRules(rules, ctx);
+  if (!isDent(prof)) res.findings = res.findings.map(f => { const g = adaptFinding(f); g.found = fixWording(g.found); g.fix = fixWording(g.fix); g.why = fixWording(g.why); return g; });
+  const order = { critical: 0, major: 1, minor: 2 };
+  res.findings.sort((a, b) => order[a.severity] - order[b.severity] || a.ruleId.localeCompare(b.ruleId));
+  const sum = summarise(res.findings, kind, prof);
+  const judge = isDent(prof) ? cfg[1] : judgeFor(kind, prof);
+  return Object.assign({ kind, profile: prof.id, ctx: { competency: ctx.comp } }, res, sum, { judge, totalRules: rules.length });
 }
 
 function reportText(kind, item, r, confirmed) {
-  const L = []; const c = r.ctx.competency;
-  L.push('PQE QUESTION QUALITY REPORT (' + kind + ')');
-  L.push('Unofficial prototype based on the MDC PQE Guidelines endorsed 7 April 2025.');
+  const L = []; const c = r.ctx.competency; const prof = PROFILES[r.profile] || PROFILES.DENT;
+  L.push('PQE QUESTION QUALITY REPORT (' + kind + ', ' + prof.short + ')');
+  L.push(isDent(prof) ? 'Unofficial prototype based on the MDC PQE Guidelines endorsed 7 April 2025.' : 'Unofficial prototype. Standards profile: ' + prof.label + '. Sources: ' + prof.sources.map(s => SRC[s].short).join('; ') + '. Not endorsed by any regulator.');
+  L.push('Work in progress (beta): not a final decision. Web App Developed by: Prof Muneer Gohar Babar (IMU University)');
   L.push('Verdict: ' + r.verdict + '   Quality index: ' + r.score + '/100');
   L.push('Critical ' + r.counts.critical + ', Major ' + r.counts.major + ', Minor ' + r.counts.minor);
-  if (c) L.push('Competency ' + c.id + ' (' + (c.level || 'n/a') + '): ' + c.text);
+  if (c) L.push((c.id === 'outcome' ? 'Outcome' : 'Competency ' + c.id) + ' (' + (c.level || 'n/a') + '): ' + c.text);
   L.push('');
   r.findings.forEach((f, i) => {
     L.push((i + 1) + '. [' + f.severity.toUpperCase() + '] ' + f.ruleId + ' ' + f.rule + ' (' + f.ref + ')' + (f.heuristic ? ' [heuristic]' : ''));
@@ -891,7 +1133,7 @@ function reportText(kind, item, r, confirmed) {
   return L.join('\n');
 }
 
-return { COMPETENCIES, PLO_NAMES, compById, OSCE_COMPS, OSCE_PLO, oscById, OSCE_RULES, JUDGE_OSCE, parseOSCE, OBA_RULES, SAQ_RULES, JUDGE_OBA, JUDGE_SAQ, principleList, parseOBA, parseSAQ, assess, reportText, sentences, VERB_MAX };
+return { PROFILES, SRC, MQF_CLUSTERS, rulesFor, judgeFor, COMPETENCIES, PLO_NAMES, compById, OSCE_COMPS, OSCE_PLO, oscById, OSCE_RULES, JUDGE_OSCE, parseOSCE, OBA_RULES, SAQ_RULES, JUDGE_OBA, JUDGE_SAQ, principleList, parseOBA, parseSAQ, assess, reportText, sentences, VERB_MAX };
 })();
 
 
@@ -994,6 +1236,120 @@ Clinical Management:
 - Gives appropriate treatment`;
 
 
+/* Illustrative examples for the non-dental profiles. Written for this tool, not taken from any exam. */
+const NON_EX = {
+ MBBS: {
+  oba: ['Apply guideline-based emergency management of acute coronary syndromes', 'C3',
+   'A 62-year-old man presents with crushing central chest pain that began 40 minutes ago and radiates to his left arm. He is sweating. His blood pressure is 130/80 mmHg, pulse 88 per minute and oxygen saturation 97% on air. An ECG shows ST elevation in leads II, III and aVF.',
+   'Which of the following is the most appropriate immediate management?',
+   ['Arrange primary percutaneous coronary intervention', 'Arrange an outpatient exercise stress test', 'Start an oral proton pump inhibitor and discharge', 'Request CT pulmonary angiography'], 'A',
+   'A man has chest pain. Which of the following statements about myocardial infarction is NOT true?',
+   ['It usually causes pain in the chest', 'It is always associated with ST elevation', 'Aspirin may be given in some cases', 'Troponin rises after myocardial injury', 'All of the above']],
+  saq: ['Describe the initial assessment and management of newly diagnosed type 2 diabetes', 'C3',
+   'A 52-year-old man attends the clinic with 3 months of thirst, frequent urination and tiredness. His body mass index is 31 kg/m2. A random plasma glucose is 17 mmol/L and his urine shows ketones are absent.',
+   [['State the fasting plasma glucose level that confirms diabetes in this patient on repeat testing. (1 mark)', 'Fasting plasma glucose of 7.0 mmol/L or higher on repeat testing. Accept HbA1c 6.5% or higher.'], ['List three complications you would screen for in this patient at diagnosis. (3 marks)', '1. Retinopathy 2. Nephropathy 3. Neuropathy. Accept cardiovascular disease and foot ulceration.'], ['Outline three lifestyle measures you would advise this patient. (3 marks)', '1. Weight reduction 2. Reduced intake of refined carbohydrate 3. Regular physical activity. Accept stopping smoking.'], ['Explain why metformin is the first drug chosen for this patient. (3 marks)', '1. It reduces hepatic glucose output 2. It improves insulin sensitivity 3. It does not cause weight gain or hypoglycaemia as a single agent.']],
+   'A man has diabetes.', [['Discuss diabetes. (5 marks)', 'It is a disease of sugar etc.'], ['What do you know about insulin, e.g. its types? (2 marks)', 'It lowers sugar.'], ['List three complications. (2 marks)', 'Eyes, kidneys']]],
+  osce: ['Perform a focused cardiovascular examination and communicate findings', 'P4', 'Stethoscope, sphygmomanometer, examination couch, hand gel, gloves, simulated patient', 'Mr Rahman', '58 years',
+   'Mr Rahman has been referred to the clinic with exertional breathlessness. He has no previous cardiac history. You are the doctor and the patient is a simulated patient.',
+   ['Examine the cardiovascular system.', 'Summarise your findings to the patient.'],
+   ['Introduces self, confirms the patient\'s identity and washes hands', 'Obtains verbal consent before examining', 'Exposes the chest with the patient kept covered where possible'],
+   ['Explains what will be done in plain language', 'Checks the patient\'s understanding at the end'],
+   ['States the pulse rate and rhythm', 'Measures the blood pressure with the correct cuff size'],
+   ['Palpates the apex beat and states its position', 'Auscultates all four areas with the diaphragm', 'Auscultates the carotids for radiating murmurs'],
+   'You are Mr Rahman, 58, a retired driver. History: breathless on climbing stairs, no chest pain, no regular medication. Chief concern: worried about your heart. Opening statement: "Doctor, is it my heart?" Behaviour: anxious but cooperative. If asked about ankle swelling, say it appears in the evening.',
+   'Observe without prompting. Do not discuss findings with the candidate. Mark each item as done or not done.',
+   'Reset the couch and replace the cuff between candidates. Personnel: one examiner and one simulated patient.'],
+ },
+ PHARM: {
+  oba: ['Apply knowledge of drug interactions to advise on the safe use of medicines', 'C3',
+   'A 68-year-old man with atrial fibrillation has taken warfarin 5 mg daily for two years, with stable INR values between 2.0 and 3.0. He presents at the pharmacy with a prescription for clarithromycin 500 mg twice daily for 7 days for a chest infection. He takes no other medicines.',
+   'Which of the following is the most appropriate pharmacist action?',
+   ['Advise the prescriber about the interaction and arrange an earlier INR check', 'Dispense the prescription and tell the patient that no extra monitoring is needed', 'Advise the patient to stop warfarin for the whole antibiotic course', 'Advise the patient to take vitamin K every day during the antibiotic course'], 'A',
+   'A patient needs an antibiotic. Which of the following statements about warfarin is NOT true?',
+   ['It is usually monitored with the INR', 'It never interacts with antibiotics', 'It may be affected by diet', 'Its dose may need adjusting', 'All of the above']],
+  saq: ['Counsel patients on the correct use of inhaled medicines', 'C3',
+   'A 24-year-old woman with newly diagnosed asthma collects a salbutamol metered dose inhaler and a beclometasone metered dose inhaler. She says she gets a sore mouth and does not know which inhaler to use first.',
+   [['State the role of salbutamol for this patient. (1 mark)', 'A short-acting reliever that relaxes bronchial smooth muscle. Accept bronchodilator.'], ['List three steps this patient should follow when using her metered dose inhaler. (3 marks)', '1. Shake the inhaler 2. Breathe out then inhale slowly while pressing the canister 3. Hold the breath for about 10 seconds. Accept using a spacer.'], ['Outline two measures that reduce her sore mouth. (2 marks)', '1. Rinse the mouth with water and spit after the steroid inhaler 2. Use a spacer. Accept brushing the teeth after use.'], ['Explain why she should not use salbutamol alone for regular control. (4 marks)', '1. Salbutamol treats symptoms only 2. It does not reduce airway inflammation 3. Increasing reliever use signals poor control 4. Inhaled corticosteroid reduces exacerbations.']],
+   'A woman has asthma.', [['Discuss asthma. (5 marks)', 'It is a disease of lungs etc.'], ['What do you know about inhalers, e.g. types? (2 marks)', 'You breathe in the medicine.'], ['List three drugs. (2 marks)', 'Salbutamol, steroid']]],
+  osce: ['Counsel a patient on the use of an inhaler device', 'P4', 'Placebo metered dose inhaler, spacer, counselling area, patient information leaflet, hand gel, simulated patient', 'Ms Tan', '24 years',
+   'Ms Tan has been newly diagnosed with asthma and collects a metered dose inhaler. You are the pharmacist and the patient is a simulated patient.',
+   ['Explain how to use the inhaler.', 'Check that the patient can demonstrate the technique.'],
+   ['Introduces self and confirms the patient\'s identity and prescription', 'Maintains privacy during the counselling'],
+   ['Uses plain language and avoids jargon', 'Invites questions and checks understanding', 'Uses teach-back to confirm the patient\'s understanding'],
+   ['Identifies that the patient has not used a spacer before'],
+   ['Demonstrates shaking the inhaler before use', 'Demonstrates a slow inhalation with the canister pressed once', 'Advises holding the breath for about 10 seconds', 'Advises rinsing the mouth after the steroid inhaler', 'Corrects the patient\'s technique during the return demonstration'],
+   'You are Ms Tan, 24, a university student. History: asthma diagnosed last week, no other medication. Chief concern: you fear the inhaler is addictive. Opening statement: "Can I get used to this?" Behaviour: polite but doubtful. If asked to demonstrate, forget to shake the inhaler and breathe in too fast.',
+   'Observe without prompting. Do not help the candidate. Mark each item as done or not done.',
+   'Replace the placebo inhaler mouthpiece between candidates. Personnel: one examiner and one simulated patient.'],
+ },
+ NURS: {
+  oba: ['Apply clinical judgement to prioritise nursing actions for a deteriorating patient', 'C3',
+   'A 70-year-old man is on the second day after hip replacement surgery. He suddenly becomes breathless and reports pain in the right side of his chest. His respiratory rate is 28 per minute, pulse 118 per minute, blood pressure 108/68 mmHg and oxygen saturation 89% on air. He is conscious and anxious.',
+   'Which of the following is the priority nursing action?',
+   ['Sit the patient upright, give supplemental oxygen as prescribed and call the doctor at once', 'Record the observations including oxygen saturation and repeat them again in one hour', 'Give an oral analgesic tablet and encourage slow deep breathing exercises in bed', 'Ask the patient to walk around the bed slowly to ease his breathlessness'], 'A',
+   'A patient is breathless. Which of the following statements about oxygen therapy is NOT true?',
+   ['It is usually prescribed', 'It is always safe at high flow', 'It may be given by mask', 'Saturations are monitored', 'All of the above']],
+  saq: ['Plan nursing care for the prevention of pressure injury', 'C3',
+   'Madam Lee, aged 82, is bedbound after a stroke and is admitted to the ward. She is incontinent of urine, eats little and has reddened skin over her sacrum that does not blanch.',
+   [['State what the non-blanching redness over Madam Lee\'s sacrum indicates. (1 mark)', 'Stage 1 pressure injury. Accept early pressure damage.'], ['List three risk factors for pressure injury in Madam Lee. (3 marks)', '1. Immobility 2. Moisture from incontinence 3. Poor nutrition. Accept age and reduced sensation.'], ['Outline three nursing actions to relieve pressure for Madam Lee. (3 marks)', '1. Reposition at regular intervals 2. Use a pressure-redistributing mattress 3. Keep heels off the bed. Accept avoiding dragging when moving.'], ['Explain why her incontinence increases the risk of skin breakdown. (3 marks)', '1. Moisture softens the skin 2. It increases friction and shear 3. It makes the skin more vulnerable to damage.']],
+   'A woman is in the ward.', [['Discuss pressure sores. (5 marks)', 'They are sores on the skin etc.'], ['What do you know about nursing care, e.g. turning? (2 marks)', 'Turn the patient.'], ['List three causes. (2 marks)', 'Lying, wet']]],
+  osce: ['Measure and record vital signs accurately and act on abnormal findings', 'P4', 'Automated blood pressure monitor, pulse oximeter, thermometer, observation record, hand gel, simulated patient', 'Mr Ong', '65 years',
+   'Mr Ong is on the surgical ward on the first day after abdominal surgery. He is awake and cooperative. You are the staff nurse on the morning shift and the patient is a simulated patient. His observations are due now.',
+   ['Measure and record the vital signs.', 'Report any abnormal finding to the nurse in charge.'],
+   ['Introduces self, confirms the patient\'s identity against the wristband and washes hands', 'Obtains verbal consent before taking observations'],
+   ['Explains each step in plain language', 'Reassures the patient and answers his questions'],
+   ['Compares the readings with the early warning score', 'Recognises that a pulse of 118 per minute is abnormal'],
+   ['Measures the pulse rate and rhythm for a full minute', 'Measures blood pressure with the correct cuff size and arm position', 'Records all observations on the record sheet without error', 'Reports the abnormal pulse using a structured handover format'],
+   'You are Mr Ong, 65. History: abdominal surgery yesterday, no allergies. Chief concern: you feel tired and a little dizzy. Opening statement: "Nurse, why do you check me so often?" Behaviour: calm but drowsy. If asked about chest pain, say you have none.',
+   'Observe without prompting. Do not discuss the record with the candidate. Mark each item as done or not done.',
+   'Reset the monitor and record sheet between candidates. Personnel: one examiner and one simulated patient.'],
+ },
+ CHIRO: {
+  oba: ['Apply knowledge of red flag features to decide when referral is needed', 'C3',
+   'A 45-year-old man presents with a 3-day history of low back pain after lifting. Since this morning he has had difficulty starting to pass urine and numbness around his buttocks and inner thighs. Straight leg raising is limited bilaterally. He has no fever.',
+   'Which of the following is the most appropriate action?',
+   ['Send him urgently to an emergency department for suspected cauda equina syndrome', 'Perform lumbar spinal manipulation today and review him again in one week', 'Advise rest with heat packs and plan a routine review in two weeks time', 'Teach lumbar stabilisation exercises and progress them over the next four weeks'], 'A',
+   'A man has back pain. Which of the following statements about low back pain is NOT true?',
+   ['It is usually self-limiting', 'It is always caused by serious disease', 'Red flags should be screened', 'Imaging is sometimes needed', 'All of the above']],
+  saq: ['Assess a patient with neck pain and decide on management', 'C3',
+   'A 38-year-old office worker presents with 2 weeks of right-sided neck pain that began after long periods at a computer. She has no arm symptoms and no history of trauma.',
+   [['State one red flag question you would ask this patient. (1 mark)', 'Trauma. Accept fever, weight loss or neurological symptoms.'], ['List three examination findings you would record in her cervical spine. (3 marks)', '1. Range of movement 2. Palpation findings 3. Neurological screen. Accept orthopaedic tests.'], ['Outline three workstation advice points for this patient. (3 marks)', '1. Screen at eye level 2. Regular breaks 3. Supported forearms. Accept adjusting chair height.'], ['Explain why you would not manipulate her neck at the first visit if the history is incomplete. (3 marks)', '1. Serious causes must be excluded first 2. Vascular and neurological risk must be assessed 3. Consent requires the risks to be explained.']],
+   'A woman has neck pain.', [['Discuss neck pain. (5 marks)', 'It is a pain in the neck etc.'], ['What do you know about adjustments, e.g. types? (2 marks)', 'They crack the neck.'], ['List three causes. (2 marks)', 'Sitting, stress']]],
+  osce: ['Perform a lumbar spine examination safely and explain the findings', 'P4', 'Examination couch, reflex hammer, goniometer, gown, hand gel, simulated patient', 'Mr Chen', '41 years',
+   'Mr Chen has had low back pain for one week after lifting boxes at work. He attends the student clinic. You are the chiropractic intern and the patient is a simulated patient. History has already been taken.',
+   ['Examine the lumbar spine.', 'Explain your findings to the patient.'],
+   ['Introduces self, confirms the patient\'s identity and washes hands', 'Obtains verbal consent before touching the patient', 'Maintains the patient\'s modesty with a gown or drape'],
+   ['Explains each step in plain language', 'Checks the patient\'s understanding of the findings'],
+   ['Screens for red flag features before examining', 'Recognises that urinary symptoms need urgent referral'],
+   ['Observes posture and gait', 'Measures lumbar flexion and extension', 'Performs straight leg raising on both sides', 'Tests lower limb reflexes and power', 'Records the findings in the notes'],
+   'You are Mr Chen, 41, a delivery driver. History: low back pain for one week after lifting, no medication. Chief concern: pain when you bend. Opening statement: "Will you crack my back?" Behaviour: tense and keen to be treated. If asked, say you have no urinary symptoms and no leg weakness, and the pain is worse on the left.',
+   'Observe without prompting. Do not help the candidate. Mark each item as done or not done.',
+   'Wipe down the couch between candidates. Personnel: one examiner and one simulated patient.'],
+ }
+};
+(function () {
+  const L = a => a.map(s => '- ' + s).join('\n');
+  const lab = i => String.fromCharCode(65 + i);
+  const lab2 = i => String.fromCharCode(97 + i);
+  for (const [pid, d] of Object.entries(NON_EX)) {
+    const [outc, lvl, stem, lead, opts, key, wstem, wopts] = d.oba;
+    const ox = o => o.map((t, i) => lab(i) + '. ' + t).join('\n');
+    const pre = 'Author: Example author\nOutcome: ' + outc + '\nMQF cluster: C2\nLevel: ' + lvl + '\n';
+    const o = {};
+    o.obaStrong = pre + stem + '\n' + lead + '\n' + ox(opts) + '\nAnswer: ' + key;
+    o.obaWeak = 'Author: \nOutcome: ' + outc + '\nLevel: C2\n' + wstem + '\n' + ox(wopts) + '\nAnswer: D';
+    const [so, sl, sv, sp, wv, wp] = d.saq;
+    o.saqStrong = pre.replace(outc, so).replace('Level: ' + lvl, 'Level: ' + sl) + sv + '\n' + sp.map((p, i) => '(' + lab2(i) + ') ' + p[0] + '\nAnswer: ' + p[1]).join('\n');
+    o.saqWeak = 'Author: \nOutcome: ' + so + '\nLevel: C4\n' + wv + '\n' + wp.map((p, i) => lab2(i) + ') ' + p[0] + '\nAnswer: ' + p[1]).join('\n');
+    const [oo, ol, eq, nm, ag, info, tasks, d1, d2, d3, d4, spi, ex, prep] = d.osce;
+    o.oscStrong = 'Author: Example author\nOutcome: ' + oo + '\nMQF cluster: C3A\nLevel: ' + ol + '\nProvided at Station: ' + eq + '\nPatient\'s Name: ' + nm + '\nAge: ' + ag + '\nInformation for Candidate: ' + info + '\nTask:\n' + tasks.map((t, i) => (i + 1) + '. ' + t).join('\n') + '\nProfessionalism, ethics and safety:\n' + L(d1) + '\nCommunication and interpersonal skills:\n' + L(d2) + '\nReasoning and decision making:\n' + L(d3) + '\nPractical or clinical skills:\n' + L(d4) + '\nClear Pass / Borderline / Clear Fail\nPatient / Actor Instructions: ' + spi + '\nInstruction to Examiner: ' + ex + '\nInstructions for Preparation: ' + prep;
+    o.oscWeak = 'Author:\nOutcome: ' + oo + '\nLevel: P3\nInformation for Candidate: Patient has a problem. You are the practitioner and a simulated patient will attend.\nTask:\n1. Take a history.\n2. Examine the patient.\n3. Request an investigation.\n4. Make a diagnosis.\n5. Explain the plan.\n6. Start treatment.\nProfessionalism, ethics and safety:\n- Understands the patient\'s problem\nCommunication and interpersonal skills:\n- Communicates well and explains if appropriate, etc.\nPractical or clinical skills:\n- Does the examination properly\n- Gives appropriate treatment';
+    NON_EX[pid] = o;
+  }
+  EXAMPLES.byProfile = NON_EX;
+})();
+
+
 
 </script>
 <script>
@@ -1002,7 +1358,9 @@ Clinical Management:
 const $=id=>document.getElementById(id);
 function h(tag,props,...kids){const e=document.createElement(tag);if(props)for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v);}kids.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c));});return e;}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let kind='OBA',opts=[],parts=[],answer='',confirmed=new Set(),last=null;
+let kind='OBA',profile='DENT',opts=[],parts=[],answer='',confirmed=new Set(),last=null;
+const prof=()=>PQE.PROFILES[profile];const isD=()=>profile==='DENT';
+const BASIS={guideline:'PQE guideline',standard:'Published standard',practice:'Good item-writing practice'};
 const blankOpts=()=>[{text:''},{text:''},{text:''},{text:''}];
 const blankParts=()=>[{question:'',marks:'',answer:''},{question:'',marks:'',answer:''},{question:'',marks:'',answer:''}];
 opts=blankOpts();parts=blankParts();
@@ -1017,7 +1375,7 @@ function buildComp(){const sel=$('comp');sel.textContent='';sel.append(h('option
  if(kind==='OSCE')PQE.OSCE_COMPS.forEach(c=>{const g=PQE.OSCE_PLO[c.plo];(groups[g]=groups[g]||[]).push(c);});
  else PQE.COMPETENCIES.forEach(c=>{const g=c.practical?'Practical or affective (mainly OSCE)':PQE.PLO_NAMES[c.plo];(groups[g]=groups[g]||[]).push(c);});
  Object.entries(groups).forEach(([g,list])=>{const og=h('optgroup',{label:g});list.forEach(c=>og.append(h('option',{value:c.id,text:c.id+' ('+(c.level||'level unclear')+') '+(c.text.length>78?c.text.slice(0,77)+'\u2026':c.text)})));sel.append(og);});}
-function compHint(){const c=(kind==='OSCE'?PQE.oscById:PQE.compById)($('comp').value);$('compHint').textContent=c?'Competency '+c.id+': '+c.text+'. Listed level: '+(c.level||'unclear in the guideline')+'.':'';}
+function compHint(){if(!isD()){$('compHint').textContent=prof().alignRef?'Alignment sources for this profile: '+prof().alignRef+'.':'';return;}const c=(kind==='OSCE'?PQE.oscById:PQE.compById)($('comp').value);$('compHint').textContent=c?'Competency '+c.id+': '+c.text+'. Listed level: '+(c.level||'unclear in the guideline')+'.':'';}
 $('comp').addEventListener('change',()=>{compHint();snap();});
 
 /* OBA options */
@@ -1026,8 +1384,8 @@ function renderOpts(){const box=$('opts');box.textContent='';opts.forEach((o,i)=
    h('label',{class:'key'},h('input',{type:'radio',name:'ans',value:L,checked:answer===L,'aria-label':'Option '+L+' is the keyed answer',onchange:()=>{answer=L;snap();}}),'Key'),
    h('input',{type:'text',id:'opt-'+i,value:o.text,'aria-label':'Option '+L,autocomplete:'off',oninput:e=>{opts[i].text=e.target.value;snap();}}),
    h('button',{class:'btn sm ghost',type:'button','aria-label':'Remove option '+L,text:'Remove',onclick:()=>{sync();opts.splice(i,1);if(answer===L)answer='';else if(answer&&answer.charCodeAt(0)>65+i)answer=String.fromCharCode(answer.charCodeAt(0)-1);renderOpts();snap();}})));});
- $('opt-add').disabled=opts.length>=6;}
-$('opt-add').addEventListener('click',()=>{sync();if(opts.length<6){opts.push({text:''});renderOpts();snap();}});
+ $('opt-add').disabled=opts.length>=(isD()?6:8);}
+$('opt-add').addEventListener('click',()=>{sync();if(opts.length<(isD()?6:8)){opts.push({text:''});renderOpts();snap();}});
 
 /* SAQ parts */
 function renderParts(){const box=$('parts');box.textContent='';parts.forEach((p,i)=>{const L=String.fromCharCode(97+i);
@@ -1036,9 +1394,28 @@ function renderParts(){const box=$('parts');box.textContent='';parts.forEach((p,
     h('div',{class:'field'},h('label',{for:'pm-'+i,text:'Marks'}),h('input',{type:'number',id:'pm-'+i,min:0,max:10,value:p.marks,oninput:e=>{parts[i].marks=e.target.value;totals();snap();}}))),
    h('div',{class:'field',style:'margin-bottom:0'},h('label',{for:'pa-'+i,text:'Model answer (one creditable point per line, with acceptable alternatives)'}),h('textarea',{id:'pa-'+i,rows:3,text:p.answer,oninput:e=>{parts[i].answer=e.target.value;snap();}}))));});
  $('part-add').disabled=parts.length>=8;totals();}
-function totals(){const t=parts.reduce((s,p)=>s+(Number(p.marks)||0),0);$('markTotal').textContent='Total marks so far: '+t+' (must be 10)';}
+function totals(){const t=parts.reduce((s,p)=>s+(Number(p.marks)||0),0);$('markTotal').textContent='Total marks so far: '+t+(isD()?' (must be 10)':'');}
 $('part-add').addEventListener('click',()=>{sync();if(parts.length<8){parts.push({question:'',marks:'',answer:''});renderParts();snap();}});
 function sync(){opts.forEach((o,i)=>{const e=$('opt-'+i);if(e)o.text=e.value;});parts.forEach((p,i)=>{const q=$('pq-'+i),m=$('pm-'+i),a=$('pa-'+i);if(q)p.question=q.value;if(m)p.marks=m.value;if(a)p.answer=a.value;});}
+
+
+/* standards profile */
+const DOMAINS_D=['Professionalism and patient safety','Communication skills','Diagnostic skills','Clinical management'];
+function setProfile(id,keep){profile=PQE.PROFILES[id]?id:'DENT';const p=prof(),d=isD();
+ $('profile').value=profile;
+ $('profNote').textContent=d?'The checks follow the MDC guideline for the Professional Qualifying Examination (OBA, SAQ and OSCE templates, competency table and blueprint).':'Checks come from published item-writing and Malaysian assessment standards: '+p.sources.map(k=>PQE.SRC[k].short).join('; ')+'. Competencies are typed as free text because no readable competency table was available. Unofficial.';
+ $('comp-wrap').hidden=!d;$('outcome-wrap').hidden=d;$('cluster-wrap').hidden=d;
+ const cl=$('cluster');if(cl.options.length<2)PQE.MQF_CLUSTERS.forEach(([v,l])=>cl.append(h('option',{value:v,text:l})));
+ $('step2hint').textContent=d?'These mirror the PQE templates (Appendix C for OBA, D for SAQ, E for OSCE).':'Describe what the item is written to test. The Bloom level is compared with the lead-in or command words.';
+ $('osceFull').textContent=d?'Part III station':'Clinical station';
+ document.querySelector('label[for=levelPA]').textContent=d?'Level (P and A codes)':'Level (P, A or C codes)';
+ $('levelPA').placeholder=d?'e.g. P5 or P4, A3':'e.g. P4, A3 or C3';
+ const names=d?DOMAINS_D:p.oscDomains;['oscD1','oscD2','oscD3','oscD4'].forEach((id,i)=>{document.querySelector('label[for='+id+']').textContent=(i+1)+'. '+names[i];});
+ document.querySelector('label[for=oscGlobal]').textContent=d?'Global rating (Clear Pass, Borderline, Clear Fail) is included':'A global rating (for example Clear Pass, Borderline, Clear Fail) is included';
+ document.title=d?'PQE Question Quality Checker':'PQE Question Quality Checker ('+p.short+')';
+ buildComp();compHint();totals();renderOpts();buildRules();
+ if(!keep){$('results').textContent='';confirmed=new Set();last=null;$('readMsg').textContent='';}}
+$('profile').addEventListener('change',e=>{setProfile(e.target.value);snap();});
 
 /* kind switch */
 function syncImg(){$('hiResRow').hidden=!($('hasImage').checked&&kind==='SAQ');}
@@ -1048,13 +1425,13 @@ $('hasImage').addEventListener('change',()=>{syncImg();snap();});
 
 /* item */
 const OSC_IDS={equipment:'oscEquip',patientName:'oscName',patientAge:'oscAge',scenario:'oscScenario',task:'oscTask',d1:'oscD1',d2:'oscD2',d3:'oscD3',d4:'oscD4',spInstr:'oscSPText',examiner:'oscExam',prep:'oscPrep'};
-function getItem(){sync();const base={author:$('author').value,competencyId:$('comp').value?Number($('comp').value):'',level:$('level').value,hasImage:$('hasImage').checked};
+function getItem(){sync();const base={profile,author:$('author').value,competencyId:isD()&&$('comp').value?Number($('comp').value):'',outcome:$('outcome').value,cluster:$('cluster').value,level:$('level').value,hasImage:$('hasImage').checked};
  if(kind==='OSCE'){const o=Object.assign(base,{levelPA:$('levelPA').value,globalRating:$('oscGlobal').checked,spUsed:$('oscSP').checked});Object.entries(OSC_IDS).forEach(([k,id])=>{o[k]=$(id).value;});return o;}
  if(kind==='OBA'){let o=opts.map((x,i)=>({label:String.fromCharCode(65+i),text:x.text}));while(o.length>0&&!o[o.length-1].text.trim()&&o.length>4)o.pop();
   return Object.assign(base,{stem:$('stem').value,leadIn:$('leadIn').value,options:o,answer});}
  let ps=parts.map(p=>({question:p.question,marks:p.marks===''?'':Number(p.marks),answer:p.answer}));while(ps.length>3&&!ps[ps.length-1].question.trim()&&!ps[ps.length-1].answer.trim())ps.pop();
  return Object.assign(base,{vignette:$('vignette').value,parts:ps,hiRes:$('hiRes').checked});}
-function fill(p){ if(p.author!==undefined&&p.author)$('author').value=p.author; if(p.competencyId){$('comp').value=String(p.competencyId);compHint();} if(p.level)$('level').value=p.level;
+function fill(p){ if(p.author!==undefined&&p.author)$('author').value=p.author; if(p.competencyId&&isD()){$('comp').value=String(p.competencyId);compHint();} if(p.outcome!==undefined&&!isD())$('outcome').value=p.outcome||''; if(p.cluster)$('cluster').value=p.cluster; if(p.level)$('level').value=p.level;
  if(kind==='OSCE'){$('levelPA').value=p.levelPA||'';Object.entries(OSC_IDS).forEach(([k,id])=>{$(id).value=p[k]||'';});$('oscGlobal').checked=!!p.globalRating;$('oscSP').checked=!!p.spUsed;}
  else if(kind==='OBA'){$('stem').value=p.stem||'';$('leadIn').value=p.leadIn||'';opts=(p.options&&p.options.length?p.options:blankOpts()).map(o=>({text:o.text}));while(opts.length<4)opts.push({text:''});answer=p.answer||'';renderOpts();}
  else{$('vignette').value=p.vignette||'';parts=(p.parts&&p.parts.length?p.parts:blankParts()).map(x=>({question:x.question,marks:x.marks,answer:x.answer}));while(parts.length<3)parts.push({question:'',marks:'',answer:''});renderParts();}
@@ -1070,10 +1447,10 @@ function readRaw(text){ if(!text.trim()){msg('Paste or upload a question first.'
   msg('Read '+p.parts.length+' part'+(p.parts.length===1?'':'s')+'.'+(w.length?' Check: '+w.join('; ')+'.':' Check the fields, then assess.'),w.length?'warn':'good');}}
 function msg(t,c){const m=$('readMsg');m.textContent=t;m.className='msg '+(c||'');}
 $('btn-read').addEventListener('click',()=>readRaw($('raw').value));
-function loadExample(key){const t=EXAMPLES[key];setKind(key.startsWith('oba')?'OBA':key.startsWith('saq')?'SAQ':'OSCE');$('raw').value=t;readRaw(t);msg('Loaded an illustrative example written for this tool. It is not a PQE paper item.','good');}
+function loadExample(key){const t=isD()?EXAMPLES[key]:EXAMPLES.byProfile[profile][key];setKind(key.startsWith('oba')?'OBA':key.startsWith('saq')?'SAQ':'OSCE');$('raw').value=t;readRaw(t);msg('Loaded an illustrative example written for this tool. It is not a real examination item.','good');}
 $('btn-ex-weak').addEventListener('click',()=>loadExample(kind==='OBA'?'obaWeak':kind==='SAQ'?'saqWeak':'oscWeak'));
 $('btn-ex-good').addEventListener('click',()=>loadExample(kind==='OBA'?'obaStrong':kind==='SAQ'?'saqStrong':'oscStrong'));
-$('btn-clear').addEventListener('click',()=>{['raw','author','stem','leadIn','vignette'].forEach(i=>$(i).value='');$('comp').value='';$('level').value='';$('levelPA').value='';Object.values(OSC_IDS).forEach(id=>{$(id).value='';});$('oscGlobal').checked=false;$('oscSP').checked=false;$('hasImage').checked=false;$('hiRes').checked=false;syncImg();compHint();opts=blankOpts();parts=blankParts();answer='';renderOpts();renderParts();$('results').textContent='';confirmed=new Set();last=null;msg('');snap();});
+$('btn-clear').addEventListener('click',()=>{['raw','author','stem','leadIn','vignette'].forEach(i=>$(i).value='');$('comp').value='';$('outcome').value='';$('cluster').value='';$('level').value='';$('levelPA').value='';Object.values(OSC_IDS).forEach(id=>{$(id).value='';});$('oscGlobal').checked=false;$('oscSP').checked=false;$('hasImage').checked=false;$('hiRes').checked=false;syncImg();compHint();opts=blankOpts();parts=blankParts();answer='';renderOpts();renderParts();$('results').textContent='';confirmed=new Set();last=null;msg('');snap();});
 
 /* files */
 function docxText(xml){return xml.replace(/<w:tab\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<\/w:tc>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/\n{3,}/g,'\n\n');}
@@ -1092,11 +1469,11 @@ const pcol=v=>v>=90?'var(--ok)':v>=70?'var(--min)':v>=50?'var(--maj)':'var(--cri
 function renderResult(r,item){const box=$('results');box.textContent='';last={r,item};
  const c=r.counts;
  box.append(h('div',{class:'verdict t-'+r.tone},h('div',null,h('h2',{text:r.verdict}),h('p',{text:c.critical+' critical, '+c.major+' major, '+c.minor+' minor finding'+(r.findings.length===1?'':'s')+' from '+r.totalRules+' checks. '+(r.skipped.length?r.skipped.length+' not applicable.':'')})),h('div',{class:'score'},String(r.score),h('small',{text:'Quality index'}))));
- box.append(h('div',{class:'card'},h('h2',{text:'Five principles of good question design'}),h('p',{class:'hint',text:'Section 5.0 of the guideline. A bar falls when a finding is tagged to that principle.'}),
+ box.append(h('div',{class:'card'},h('h2',{text:'Five principles of good question design'}),h('p',{class:'hint',text:(isD()?'Section 5.0 of the dental guideline. ':'Principles adapted from section 5.0 of the dental guideline. ')+'A bar falls when a finding is tagged to that principle.'}),
   h('div',{class:'pbars'},PQE.principleList.map(p=>h('div',{class:'pb'},h('span',{text:p}),h('div',{class:'track'},h('div',{class:'fill',style:'width:'+r.principles[p]+'%;background:'+pcol(r.principles[p])})),h('span',{class:'n',text:String(r.principles[p])}))))));
  box.append(h('div',{class:'sec-title',text:r.findings.length?'What to fix, most serious first':'No automated findings'}));
  r.findings.forEach((f,i)=>box.append(h('article',{class:'f s-'+f.severity},
-  h('div',{class:'fh'},h('span',{class:'pill '+f.severity,text:f.severity}),h('span',{class:'chip',text:f.ruleId}),h('span',{class:'chip',text:f.ref}),h('span',{class:'chip',text:f.basis==='guideline'?'PQE guideline':'Good item-writing practice'}),f.heuristic?h('span',{class:'chip',text:'Heuristic, verify'}):null,h('span',{class:'chip',text:f.principle})),
+  h('div',{class:'fh'},h('span',{class:'pill '+f.severity,text:f.severity}),h('span',{class:'chip',text:f.ruleId}),h('span',{class:'chip',text:f.ref}),h('span',{class:'chip',text:BASIS[f.basis]||f.basis}),f.heuristic?h('span',{class:'chip',text:'Heuristic, verify'}):null,h('span',{class:'chip',text:f.principle})),
   h('h3',{text:f.rule}),
   h('div',{class:'lab',text:'What was found'}),h('p',{text:f.found}),
   f.evidence&&f.evidence.length?f.evidence.map(e=>h('div',{class:'ev',text:e})):null,
@@ -1117,15 +1494,24 @@ function copyReport(){if(!last)return;const text=PQE.reportText(kind,last.item,l
 $('btn-assess').addEventListener('click',()=>{const item=getItem();const r=PQE.assess(kind,item);confirmed=new Set();renderResult(r,item);});
 
 /* rules view */
-function ruleTable(el,rules){el.append(h('thead',null,h('tr',null,['ID','Check','Reference','Source','Principle'].map(t=>h('th',{text:t})))));
- el.append(h('tbody',null,rules.map(r=>h('tr',null,h('td',{class:'id',text:r.id}),h('td',null,r.title,r.heuristic?h('span',{class:'chip',style:'margin-left:6px',text:'heuristic'}):null),h('td',{text:r.ref}),h('td',{text:r.basis==='guideline'?'PQE guideline':'Good practice'}),h('td',{text:r.principle})))));}
-ruleTable($('rt-oba'),PQE.OBA_RULES);ruleTable($('rt-saq'),PQE.SAQ_RULES);ruleTable($('rt-osce'),PQE.OSCE_RULES);
-
+function ruleTable(el,rules){el.textContent='';el.append(h('thead',null,h('tr',null,['ID','Check','Reference','Source','Principle'].map(x=>h('th',{text:x})))));
+ el.append(h('tbody',null,rules.map(r=>h('tr',null,h('td',{class:'id',text:r.id}),h('td',null,r.title,r.heuristic?h('span',{class:'chip',style:'margin-left:6px',text:'heuristic'}):null),h('td',{text:r.ref}),h('td',{text:BASIS[r.basis]||r.basis}),h('td',{text:r.principle})))));}
+function srcList(p){return h('ul',null,p.sources.map(k=>{const s=PQE.SRC[k];return h('li',null,h('strong',{text:s.short}),': '+s.title+'. '+s.issuer+'. ',s.url?h('a',{href:s.url,target:'_blank',rel:'noopener noreferrer',text:'Open source'}):null,h('br'),h('span',{class:'hint',text:'Used for: '+s.use}));}));}
+function buildRules(){const p=prof();
+ ruleTable($('rt-oba'),PQE.rulesFor('OBA',p));ruleTable($('rt-saq'),PQE.rulesFor('SAQ',p));ruleTable($('rt-osce'),PQE.rulesFor('OSCE',p));
+ const box=$('profPanel');box.textContent='';box.append(h('h2',{text:'Profile: '+p.label}),h('p',{class:'hint',text:isD()?'Every rule below cites the section or appendix of the MDC guideline it comes from, or is marked as general practice.':'Rules marked Published standard come from the sources listed here. Rules marked Good item-writing practice are general practice. MDC specific rules (competency table, four option format, 10 mark SAQ, ten minute stations, named domains) are not applied.'}),h('h3',{text:'Sources used',style:'font:600 15px var(--sans);margin:10px 0 4px'}),srcList(p));
+ if(p.programme.length){box.append(h('h3',{text:'Programme level requirements this tool does not check',style:'font:600 15px var(--sans);margin:12px 0 4px'}),h('ul',null,p.programme.map(x=>h('li',{text:x}))));}
+ $('h-oba').textContent='Rules applied to OBA items';
+ const a=$('about-prof');a.textContent='';a.append(h('h2',{text:'Standards profile: '+p.short}));
+ if(isD()){a.append(h('p',{text:'Rules follow Guidelines for Developing Questions for Professional Qualifying Examination (PQE) under Dental Act 2018, endorsed by the Malaysian Dental Council at its 17th meeting on 7 April 2025. This page is an unofficial prototype and not an MDC product.'}));}
+ else{a.append(h('p',{text:'This profile is an unofficial prototype and is not endorsed by the Malaysian Medical Council, the Pharmacy Board of Malaysia, the Malaysian Nursing Board, the Traditional and Complementary Medicine Council, the Malaysian Qualifications Agency or any other body. It combines general item-writing guidance with the clauses of the published standards listed below that bear on assessment. Those standards set programme level requirements, not item by item rules, so most item checks here come from NBME item-writing guidance and MQA assessment guidance. Findings are prompts for a subject expert, not accreditation decisions.'}),h('h3',{text:'Sources'}),srcList(p),h('h3',{text:'What I could not verify or encode'}),h('ul',null,p.notLoaded.map(x=>h('li',{text:x}))),
+  h('h3',{text:'How alignment is checked'}),h('p',{text:'The dental profile maps each item to a numbered competency. For this profile you type the programme learning outcome, choose an MQF learning outcome domain and declare a Bloom level. The lead-in or command words are then compared with that declared level, in line with the MQA guidance that assessment should use the same action verb as the outcome.'}));}
+}
 /* keep typed work across page updates */
-function snap(){try{window.claude?.hot?.snapshot(()=>({kind,item:(()=>{try{return getItem()}catch(e){return null}})(),raw:$('raw').value}));}catch(e){}}
-function start(d){d=d||{};renderOpts();renderParts();setKind(d.kind||'OBA');
+function snap(){try{window.claude?.hot?.snapshot(()=>({kind,profile,item:(()=>{try{return getItem()}catch(e){return null}})(),raw:$('raw').value}));}catch(e){}}
+function start(d){d=d||{};renderOpts();renderParts();setKind(d.kind||'OBA');setProfile(d.profile||'DENT',true);
  if(d.kind){if(d.item){fill(d.item);if(d.item.hasImage){$('hasImage').checked=true;syncImg();}$('hiRes').checked=!!d.item.hiRes;}$('raw').value=d.raw||'';}
- ['raw','author','stem','leadIn','vignette','levelPA',...Object.values(OSC_IDS)].forEach(i=>$(i).addEventListener('input',snap));['level','hiRes','oscGlobal','oscSP'].forEach(i=>$(i).addEventListener('change',snap));}
+ ['raw','author','stem','leadIn','vignette','levelPA','outcome',...Object.values(OSC_IDS)].forEach(i=>$(i).addEventListener('input',snap));['level','cluster','outcome','hiRes','oscGlobal','oscSP'].forEach(i=>$(i).addEventListener('change',snap));}
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 })();
 </script>
