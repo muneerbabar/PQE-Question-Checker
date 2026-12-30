@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PQE Question Quality Checker</title>
+<title>Question Quality Checker (Question QC)</title>
 <meta name="claude:search" content="A browser tool where faculty in dentistry, medicine, pharmacy, nursing and chiropractic paste or upload a One Best Answer, Short Answer Question or OSCE station and get a strict quality check against the dental PQE guidelines or published item-writing and Malaysian programme standards. It scores the item, explains every failure and shows how to fix it. Resembles an item-writing checklist or exam question linter. Runs locally in the page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +65,7 @@ main{padding:24px 0 64px}
 </style>
 <header class="top"><div class="wrap">
   <p class="eyebrow">Unofficial prototype, not endorsed by the MDC, MMC or any regulator</p>
-  <h1>PQE Question Quality Checker</h1>
+  <h1>Question Quality Checker (Question QC)</h1>
   <p class="lede">Paste or upload a One Best Answer (OBA), Short Answer Question (SAQ) or OSCE station. Choose a standards profile (dental PQE, MBBS, or Allied Health: Pharmacy, Nursing, Chiropractic). The checker applies that profile's rules, explains each failure and shows how to repair it.</p>
   <p class="wip"><strong>Work in progress (beta).</strong> This tool is not finished. Rules, wording and scores may change, some checks are heuristic, and results are prompts for peer review, not decisions. Please report anything that looks wrong.</p>
   <p class="priv">Runs entirely in this page. Questions are never uploaded or stored.</p>
@@ -1112,7 +1112,7 @@ function assess(kind, item) {
 
 function reportText(kind, item, r, confirmed) {
   const L = []; const c = r.ctx.competency; const prof = PROFILES[r.profile] || PROFILES.DENT;
-  L.push('PQE QUESTION QUALITY REPORT (' + kind + ', ' + prof.short + ')');
+  L.push('QUESTION QUALITY CHECKER (QUESTION QC) REPORT (' + kind + ', ' + prof.short + ')');
   L.push(isDent(prof) ? 'Unofficial prototype based on the MDC PQE Guidelines endorsed 7 April 2025.' : 'Unofficial prototype. Standards profile: ' + prof.label + '. Sources: ' + prof.sources.map(s => SRC[s].short).join('; ') + '. Not endorsed by any regulator.');
   L.push('Work in progress (beta): not a final decision. Web App Developed by: Prof Muneer Gohar Babar (IMU University)');
   L.push('Verdict: ' + r.verdict + '   Quality index: ' + r.score + '/100');
@@ -1412,7 +1412,7 @@ function setProfile(id,keep){profile=PQE.PROFILES[id]?id:'DENT';const p=prof(),d
  $('levelPA').placeholder=d?'e.g. P5 or P4, A3':'e.g. P4, A3 or C3';
  const names=d?DOMAINS_D:p.oscDomains;['oscD1','oscD2','oscD3','oscD4'].forEach((id,i)=>{document.querySelector('label[for='+id+']').textContent=(i+1)+'. '+names[i];});
  document.querySelector('label[for=oscGlobal]').textContent=d?'Global rating (Clear Pass, Borderline, Clear Fail) is included':'A global rating (for example Clear Pass, Borderline, Clear Fail) is included';
- document.title=d?'PQE Question Quality Checker':'PQE Question Quality Checker ('+p.short+')';
+ document.title=d?'Question Quality Checker (Question QC)':'Question Quality Checker (Question QC) ('+p.short+')';
  buildComp();compHint();totals();renderOpts();buildRules();
  if(!keep){$('results').textContent='';confirmed=new Set();last=null;$('readMsg').textContent='';}}
 $('profile').addEventListener('change',e=>{setProfile(e.target.value);snap();});
